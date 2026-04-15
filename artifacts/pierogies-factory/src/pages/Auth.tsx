@@ -81,9 +81,9 @@ export default function Auth() {
       {/* Brand header */}
       <div
         className="flex flex-col items-center justify-end px-6 pt-8 pb-6"
-        style={{ background: "#8B2C2C", borderBottom: "3px solid #C89B3C" }}
+        style={{ background: "#8B2C2C", borderBottom: "3px solid #C89B3C", pointerEvents: "none", position: "relative", zIndex: 0 }}
       >
-        <div style={{ width: "100%", maxWidth: 300 }}>
+        <div style={{ width: "100%", maxWidth: 300, pointerEvents: "none" }}>
           <AnimatedFoodTruck />
         </div>
         <p className="text-xs uppercase tracking-[0.22em] font-medium mt-2" style={{ color: "rgba(255,255,255,0.65)" }}>
@@ -92,10 +92,10 @@ export default function Auth() {
       </div>
 
       {/* Form card */}
-      <div className="flex-1 px-5 -mt-5 relative z-10">
+      <div className="flex-1 px-5 -mt-5 relative z-20">
         <div
           className="rounded-t-2xl shadow-xl pt-7 pb-10 px-6 min-h-full"
-          style={{ background: "#FFFFFF", boxShadow: "0 -4px 24px rgba(0,0,0,0.10)" }}
+          style={{ background: "#FFFFFF", boxShadow: "0 -4px 24px rgba(0,0,0,0.10)", pointerEvents: "auto" }}
         >
           <h2
             className="text-xl font-bold text-center mb-1"
