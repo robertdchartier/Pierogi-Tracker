@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./activeBoostInfo";
 export * from "./addPointsBody";
 export * from "./authResponse";
 export * from "./createEventBody";
@@ -17,13 +18,16 @@ export * from "./listEventsParams";
 export * from "./listTransactionsParams";
 export * from "./loginBody";
 export * from "./messageResponse";
+export * from "./mysteryRewardInfo";
 export * from "./nextEventResponse";
 export * from "./notificationPreferences";
 export * from "./pointTransaction";
 export * from "./redeemRewardBody";
+export * from "./redeemRewardResponse";
 export * from "./registerBody";
 export * from "./rewardItem";
 export * from "./rewardsBalance";
+export * from "./rewardsStatus";
 export * from "./updateEventBody";
 export * from "./updateNotificationPreferencesBody";
 export * from "./updateProfileBody";

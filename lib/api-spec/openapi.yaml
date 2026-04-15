@@ -306,6 +306,19 @@ paths:
                 items:
                   $ref: "#/components/schemas/RewardItem"
 
+  /rewards/status:
+    get:
+      operationId: getRewardsStatus
+      tags: [rewards]
+      summary: Get user reward status (tier, streak, boosts)
+      responses:
+        "200":
+          description: Rewards status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RewardsStatus"
+
   /rewards/add-points:
     post:
       operationId: addPoints
@@ -342,7 +355,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/MessageResponse"
+                $ref: "#/components/schemas/RedeemRewardResponse"
 
   /notifications/preferences:
     get:
@@ -668,6 +681,77 @@ components:
           type: integer
       required:
         - rewardId
+
+    RewardsStatus:
+      type: object
+      properties:
+        tier:
+          type: string
+        tierLabel:
+          type: string
+        lifetimePoints:
+          type: integer
+        nextTierPoints:
+          type: integer
+          nullable: true
+        currentStreak:
+          type: integer
+        streakMultiplier:
+          type: number
+        activeBoost:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/ActiveBoostInfo"
+        unclaimedMystery:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/MysteryRewardInfo"
+      required:
+        - tier
+        - tierLabel
+        - lifetimePoints
+        - currentStreak
+        - streakMultiplier
+
+    ActiveBoostInfo:
+      type: object
+      properties:
+        multiplier:
+          type: number
+        expiresAt:
+          type: string
+      required:
+        - multiplier
+        - expiresAt
+
+    MysteryRewardInfo:
+      type: object
+      properties:
+        id:
+          type: integer
+        rewardType:
+          type: string
+        rewardValue:
+          type: string
+        grantedAt:
+          type: string
+      required:
+        - id
+        - rewardType
+        - rewardValue
+        - grantedAt
+
+    RedeemRewardResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        mysteryReward:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/MysteryRewardInfo"
+      required:
+        - message
 
     NotificationPreferences:
       type: object

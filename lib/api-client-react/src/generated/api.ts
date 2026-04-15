@@ -17,6 +17,7 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  ActiveBoostInfo,
   AddPointsBody,
   AuthResponse,
   CreateEventBody,
@@ -28,13 +29,16 @@ import type {
   ListTransactionsParams,
   LoginBody,
   MessageResponse,
+  MysteryRewardInfo,
   NextEventResponse,
   NotificationPreferences,
   PointTransaction,
   RedeemRewardBody,
+  RedeemRewardResponse,
   RegisterBody,
   RewardItem,
   RewardsBalance,
+  RewardsStatus,
   UpdateEventBody,
   UpdateNotificationPreferencesBody,
   UpdateProfileBody,
@@ -1114,6 +1118,81 @@ export function useGetRewardsBalance<
 }
 
 /**
+ * @summary Get user reward status (tier, streak, boosts)
+ */
+export const getGetRewardsStatusUrl = () => {
+  return `/api/rewards/status`;
+};
+
+export const getRewardsStatus = async (
+  options?: RequestInit,
+): Promise<RewardsStatus> => {
+  return customFetch<RewardsStatus>(getGetRewardsStatusUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetRewardsStatusQueryKey = () => {
+  return [`/api/rewards/status`] as const;
+};
+
+export const getGetRewardsStatusQueryOptions = <
+  TData = Awaited<ReturnType<typeof getRewardsStatus>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getRewardsStatus>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetRewardsStatusQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getRewardsStatus>>
+  > = ({ signal }) => getRewardsStatus({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getRewardsStatus>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetRewardsStatusQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getRewardsStatus>>
+>;
+export type GetRewardsStatusQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get user reward status (tier, streak, boosts)
+ */
+
+export function useGetRewardsStatus<
+  TData = Awaited<ReturnType<typeof getRewardsStatus>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getRewardsStatus>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetRewardsStatusQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
  * @summary List point transactions
  */
 export const getListTransactionsUrl = (params?: ListTransactionsParams) => {
@@ -1381,8 +1460,8 @@ export const getRedeemRewardUrl = () => {
 export const redeemReward = async (
   redeemRewardBody: RedeemRewardBody,
   options?: RequestInit,
-): Promise<MessageResponse> => {
-  return customFetch<MessageResponse>(getRedeemRewardUrl(), {
+): Promise<RedeemRewardResponse> => {
+  return customFetch<RedeemRewardResponse>(getRedeemRewardUrl(), {
     ...options,
     method: "POST",
     headers: { "Content-Type": "application/json", ...options?.headers },

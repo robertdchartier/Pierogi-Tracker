@@ -120,6 +120,34 @@ export interface RedeemRewardBody {
   rewardId: number;
 }
 
+export interface ActiveBoostInfo {
+  multiplier: number;
+  expiresAt: string;
+}
+
+export interface MysteryRewardInfo {
+  id: number;
+  rewardType: string;
+  rewardValue: string;
+  grantedAt: string;
+}
+
+export interface RewardsStatus {
+  tier: string;
+  tierLabel: string;
+  lifetimePoints: number;
+  nextTierPoints?: number | null;
+  currentStreak: number;
+  streakMultiplier: number;
+  activeBoost?: ActiveBoostInfo | null;
+  unclaimedMystery?: MysteryRewardInfo | null;
+}
+
+export interface RedeemRewardResponse {
+  message: string;
+  mysteryReward?: MysteryRewardInfo | null;
+}
+
 export interface NotificationPreferences {
   id: number;
   zipCode?: string | null;

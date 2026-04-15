@@ -20,7 +20,8 @@ Mobile-first web app for Pierogies Factory, a Polish food truck + catering brand
 
 ## Features
 
-- **Loyalty Rewards**: Digital loyalty card with QR code, points balance, transaction history, rewards catalog
+- **Loyalty Rewards**: Digital loyalty card with QR code, points balance, transaction history, rewards catalog, tier system
+- **Psychological Engagement**: Tier badges (Bronze/Silver/Gold/Black), streak multipliers, near-reward boosts, mystery reward reveals, sorted catalog
 - **Food Truck Tracker**: Map placeholder + list view of upcoming events in Denver
 - **User Authentication**: Email/password signup and login with session persistence
 - **Notification Preferences**: ZIP code radius-based truck alerts (structure ready for push notifications)
@@ -42,12 +43,15 @@ Mobile-first web app for Pierogies Factory, a Polish food truck + catering brand
 - `point_transactions` — History of points earned/redeemed
 - `rewards_catalog` — Available rewards with point costs
 - `notification_preferences` — User ZIP code and radius settings
+- `user_streaks` — Weekly visit tracking for streak multipliers (2+ visits=1.2×, 3+=1.5×, 5+=2×)
+- `near_reward_boosts` — 24hr 2× boosts granted when within 50pts of a reward
+- `mystery_rewards` — Surprise rewards (free topping +120pts, free side +80pts, 48hr 1.5× boost) granted on ~30% of redemptions
 
 ## API Routes
 
 - `/api/auth/*` — Register, login, logout, get current user
 - `/api/events/*` — CRUD for food truck events
-- `/api/rewards/*` — Balance, transactions, catalog, add-points, redeem
+- `/api/rewards/*` — Balance, status (tier/streak/boost/mystery), transactions, catalog, add-points (with streak multiplier), redeem (with mystery reward)
 - `/api/notifications/*` — Preferences and radius check
 - `/api/dashboard/summary` — Home page summary data
 

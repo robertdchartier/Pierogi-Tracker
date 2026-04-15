@@ -5,15 +5,52 @@ import { format } from "date-fns";
 import { Scan } from "lucide-react";
 import logoSrc from "@assets/Pierogies_Logo_1776221793914.JPG";
 
+const TIER_CONFIG: Record<string, { label: string; bg: string; color: string; border: string }> = {
+  bronze: {
+    label: "Bronze",
+    bg: "rgba(205,127,50,0.18)",
+    color: "#CD7F32",
+    border: "#CD7F32",
+  },
+  silver: {
+    label: "Silver",
+    bg: "rgba(168,169,173,0.18)",
+    color: "#C0C0C0",
+    border: "#C0C0C0",
+  },
+  gold: {
+    label: "Gold",
+    bg: "rgba(200,155,60,0.22)",
+    color: "#C89B3C",
+    border: "#C89B3C",
+  },
+  black: {
+    label: "Black Card",
+    bg: "rgba(255,255,255,0.12)",
+    color: "#FFFFFF",
+    border: "rgba(255,255,255,0.55)",
+  },
+};
+
 interface LoyaltyCardProps {
   name: string;
   points: number;
   memberSince: string;
   userId: number;
+  tier?: string;
+  tierLabel?: string;
 }
 
-export function LoyaltyCard({ name, points, memberSince, userId }: LoyaltyCardProps) {
+export function LoyaltyCard({
+  name,
+  points,
+  memberSince,
+  userId,
+  tier = "bronze",
+  tierLabel = "Bronze Member",
+}: LoyaltyCardProps) {
   const [flipped, setFlipped] = useState(false);
+  const tierCfg = TIER_CONFIG[tier] ?? TIER_CONFIG.bronze;
 
   return (
     <div className="w-full select-none" style={{ perspective: "1200px" }}>
@@ -76,7 +113,7 @@ export function LoyaltyCard({ name, points, memberSince, userId }: LoyaltyCardPr
                   className="font-bold text-4xl leading-none"
                   style={{ fontFamily: "'Playfair Display', serif", color: "#C89B3C" }}
                 >
-                  {points}
+                  {points.toLocaleString()}
                 </div>
                 <p className="text-[10px] uppercase tracking-widest mt-1" style={{ color: "rgba(255,255,255,0.35)" }}>
                   Points
@@ -91,12 +128,25 @@ export function LoyaltyCard({ name, points, memberSince, userId }: LoyaltyCardPr
                   Member since {format(new Date(memberSince), "MMM yyyy")}
                 </p>
               </div>
-              <div
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded text-[10px] font-bold uppercase tracking-wider"
-                style={{ background: "rgba(200,155,60,0.14)", color: "#C89B3C" }}
-              >
-                <Scan size={11} />
-                Tap for QR
+              <div className="flex flex-col items-end gap-1.5">
+                {/* Tier badge */}
+                <div
+                  className="text-[9px] font-bold uppercase tracking-[0.16em] px-2.5 py-1 rounded-full"
+                  style={{
+                    background: tierCfg.bg,
+                    color: tierCfg.color,
+                    border: `1px solid ${tierCfg.border}`,
+                  }}
+                >
+                  {tierLabel}
+                </div>
+                <div
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded text-[10px] font-bold uppercase tracking-wider"
+                  style={{ background: "rgba(200,155,60,0.14)", color: "#C89B3C" }}
+                >
+                  <Scan size={11} />
+                  Tap for QR
+                </div>
               </div>
             </div>
           </div>
