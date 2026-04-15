@@ -32,6 +32,7 @@ router.post("/auth/register", async (req, res): Promise<void> => {
   await db.insert(notificationPreferencesTable).values({ userId: user.id });
 
   req.session.userId = user.id;
+  req.session.userRole = user.role ?? "user";
 
   req.session.save((err) => {
     if (err) {
@@ -74,6 +75,7 @@ router.post("/auth/login", async (req, res): Promise<void> => {
   }
 
   req.session.userId = user.id;
+  req.session.userRole = user.role ?? "user";
 
   req.session.save((err) => {
     if (err) {

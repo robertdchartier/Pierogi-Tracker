@@ -7,6 +7,7 @@
  */
 import type { ActiveBoostInfo } from "./activeBoostInfo";
 import type { MysteryRewardInfo } from "./mysteryRewardInfo";
+import type { NearestReward } from "./nearestReward";
 
 export interface RewardsStatus {
   tier: string;
@@ -15,6 +16,10 @@ export interface RewardsStatus {
   nextTierPoints?: number | null;
   currentStreak: number;
   streakMultiplier: number;
+  weekStartDate?: string | null;
+  lastVisitDate?: string | null;
+  hoursUntilReset: number;
+  nearestReward?: NearestReward | null;
   activeBoost?: ActiveBoostInfo | null;
   unclaimedMystery?: MysteryRewardInfo | null;
 }

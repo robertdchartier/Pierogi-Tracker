@@ -682,6 +682,20 @@ components:
       required:
         - rewardId
 
+    NearestReward:
+      type: object
+      properties:
+        name:
+          type: string
+        pointsRequired:
+          type: integer
+        deficit:
+          type: integer
+      required:
+        - name
+        - pointsRequired
+        - deficit
+
     RewardsStatus:
       type: object
       properties:
@@ -698,6 +712,18 @@ components:
           type: integer
         streakMultiplier:
           type: number
+        weekStartDate:
+          type: string
+          nullable: true
+        lastVisitDate:
+          type: string
+          nullable: true
+        hoursUntilReset:
+          type: integer
+        nearestReward:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/NearestReward"
         activeBoost:
           nullable: true
           allOf:
@@ -712,6 +738,7 @@ components:
         - lifetimePoints
         - currentStreak
         - streakMultiplier
+        - hoursUntilReset
 
     ActiveBoostInfo:
       type: object

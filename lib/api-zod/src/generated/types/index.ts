@@ -19,6 +19,7 @@ export * from "./listTransactionsParams";
 export * from "./loginBody";
 export * from "./messageResponse";
 export * from "./mysteryRewardInfo";
+export * from "./nearestReward";
 export * from "./nextEventResponse";
 export * from "./notificationPreferences";
 export * from "./pointTransaction";

@@ -1,22 +1,22 @@
-import { useToast } from "@/hooks/use-toast";
 import type { RewardItem } from "@workspace/api-client-react/src/generated/api.schemas";
-import { Gift, Lock } from "lucide-react";
+import { Gift, Lock, Loader2 } from "lucide-react";
 
 interface RewardCardProps {
   reward: RewardItem;
   userPoints: number;
+  onRedeem?: (rewardId: number) => void;
+  isRedeeming?: boolean;
 }
 
-export function RewardCard({ reward, userPoints }: RewardCardProps) {
-  const { toast } = useToast();
+export function RewardCard({ reward, userPoints, onRedeem, isRedeeming }: RewardCardProps) {
   const canAfford = userPoints >= reward.pointsRequired;
   const deficit = reward.pointsRequired - userPoints;
+  const pctToGo = canAfford ? 0 : Math.round((deficit / reward.pointsRequired) * 100);
 
   const handleRedeem = () => {
-    toast({
-      title: "Coming Soon",
-      description: "POS integration is in progress — you'll be able to redeem at the register soon!",
-    });
+    if (onRedeem) {
+      onRedeem(reward.id);
+    }
   };
 
   return (
@@ -25,7 +25,7 @@ export function RewardCard({ reward, userPoints }: RewardCardProps) {
       style={{
         background: "#FFFFFF",
         boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
-        opacity: canAfford ? 1 : 0.68,
+        opacity: canAfford ? 1 : 0.75,
       }}
     >
       {/* Image or placeholder */}
@@ -37,6 +37,14 @@ export function RewardCard({ reward, userPoints }: RewardCardProps) {
           <img src={reward.imageUrl} alt={reward.name} className="w-full h-full object-cover" />
         ) : (
           <Gift size={26} color={canAfford ? "rgba(200,155,60,0.7)" : "#9A9A9A"} />
+        )}
+        {!canAfford && (
+          <div
+            className="absolute bottom-1 left-1 right-1 rounded text-[8px] font-bold text-center py-0.5"
+            style={{ background: "rgba(0,0,0,0.35)", color: "#FFFFFF" }}
+          >
+            {pctToGo}% away
+          </div>
         )}
       </div>
 
@@ -69,16 +77,26 @@ export function RewardCard({ reward, userPoints }: RewardCardProps) {
 
         <button
           onClick={handleRedeem}
-          disabled={!canAfford}
+          disabled={!canAfford || isRedeeming || !onRedeem}
           className="mt-3 w-full flex items-center justify-center gap-2 py-2 rounded text-xs font-semibold uppercase tracking-wider transition-opacity"
           style={
-            canAfford
+            canAfford && onRedeem
               ? { background: "#8B2C2C", color: "#fff" }
               : { background: "#F4ECE2", color: "#9A9A9A", cursor: "not-allowed" }
           }
         >
-          {!canAfford && <Lock size={11} />}
-          {canAfford ? "Redeem Reward" : `Need ${deficit} more pts`}
+          {isRedeeming ? (
+            <Loader2 size={11} className="animate-spin" />
+          ) : !canAfford ? (
+            <Lock size={11} />
+          ) : null}
+          {isRedeeming
+            ? "Redeeming…"
+            : canAfford && onRedeem
+            ? "Redeem Reward"
+            : canAfford
+            ? "Tap to Redeem"
+            : `Need ${deficit.toLocaleString()} more pts`}
         </button>
       </div>
     </div>
