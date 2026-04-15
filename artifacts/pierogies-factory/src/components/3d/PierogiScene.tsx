@@ -136,9 +136,6 @@ function PierogiFallback({ className = "" }: { className?: string }) {
             <ellipse cx="86" cy="92" rx="26" ry="13"
               fill="#C8A040" fillOpacity="0.30"
               transform="rotate(-20, 86, 92)" />
-            <ellipse cx="112" cy="108" rx="28" ry="14"
-              fill="#D4AE58" fillOpacity="0.25"
-              transform="rotate(-14, 112, 108)" />
           </g>
 
           {/* Crimp seam — dough-toned layered dashes */}
