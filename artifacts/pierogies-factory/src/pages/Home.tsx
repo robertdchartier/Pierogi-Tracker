@@ -43,7 +43,7 @@ export default function Home() {
             {user ? `Hello,\n${user.displayName.split(" ")[0]}` : "Pierogi\nParadise"}
           </h1>
           <p className="text-sm mt-2 font-medium" style={{ color: "rgba(255,255,255,0.62)" }}>
-            Homemade. Handcrafted. Hot.
+            Authentic Polish Cuisine
           </p>
         </div>
 
