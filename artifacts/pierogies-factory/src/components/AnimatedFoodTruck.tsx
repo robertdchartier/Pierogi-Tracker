@@ -12,24 +12,6 @@ export default function AnimatedFoodTruck() {
           from { transform-box: fill-box; transform-origin: center; transform: rotate(0deg); }
           to { transform-box: fill-box; transform-origin: center; transform: rotate(360deg); }
         }
-        @keyframes steamRise1 {
-          0%   { opacity: 0; transform: translateY(0px) scale(0.6); }
-          20%  { opacity: 0.85; }
-          80%  { opacity: 0.4; }
-          100% { opacity: 0; transform: translateY(-28px) scale(1.4); }
-        }
-        @keyframes steamRise2 {
-          0%   { opacity: 0; transform: translateY(0px) scale(0.5); }
-          20%  { opacity: 0.7; }
-          80%  { opacity: 0.3; }
-          100% { opacity: 0; transform: translateY(-24px) scale(1.2); }
-        }
-        @keyframes steamRise3 {
-          0%   { opacity: 0; transform: translateY(0px) scale(0.4); }
-          20%  { opacity: 0.6; }
-          80%  { opacity: 0.2; }
-          100% { opacity: 0; transform: translateY(-20px) scale(1.0); }
-        }
         .truck-group {
           animation: truckBob 2.8s ease-in-out infinite;
         }
@@ -39,22 +21,10 @@ export default function AnimatedFoodTruck() {
         .wheel-back {
           animation: wheelSpin 3s linear infinite;
         }
-        .steam-puff-1 {
-          animation: steamRise1 2.2s ease-out infinite;
-        }
-        .steam-puff-2 {
-          animation: steamRise2 2.2s ease-out 0.7s infinite;
-        }
-        .steam-puff-3 {
-          animation: steamRise3 2.2s ease-out 1.4s infinite;
-        }
         @media (prefers-reduced-motion: reduce) {
           .truck-group { animation: none; }
           .wheel-front { animation: none; }
           .wheel-back { animation: none; }
-          .steam-puff-1 { animation: none; opacity: 0.5; }
-          .steam-puff-2 { animation: none; opacity: 0.35; }
-          .steam-puff-3 { animation: none; opacity: 0.25; }
         }
       `}</style>
 
@@ -64,7 +34,6 @@ export default function AnimatedFoodTruck() {
         style={{ width: "100%", height: "auto", overflow: "visible" }}
         aria-label="Animated Pierogies Factory food truck"
       >
-        {/* Drop shadow filter */}
         <defs>
           <filter id="truckShadow" x="-10%" y="-10%" width="120%" height="130%">
             <feDropShadow dx="0" dy="4" stdDeviation="5" floodColor="rgba(0,0,0,0.35)" />
@@ -73,102 +42,177 @@ export default function AnimatedFoodTruck() {
             <stop offset="0%" stopColor="#555" />
             <stop offset="100%" stopColor="#222" />
           </radialGradient>
+          <clipPath id="bodyClipRed">
+            <rect x="18" y="52" width="212" height="98" rx="8" />
+          </clipPath>
+          <clipPath id="cabClip">
+            <rect x="220" y="57" width="63" height="93" rx="6" />
+          </clipPath>
           <clipPath id="logoClip">
-            <rect x="58" y="44" width="78" height="68" rx="4" />
+            <rect x="143" y="53" width="84" height="95" rx="4" />
           </clipPath>
         </defs>
-
-        {/* Steam puffs (above serving window, behind truck in z-order) */}
-        <g>
-          <circle className="steam-puff-1" cx="108" cy="38" r="7" fill="rgba(255,255,255,0.75)" />
-          <circle className="steam-puff-2" cx="122" cy="40" r="5.5" fill="rgba(255,255,255,0.65)" />
-          <circle className="steam-puff-3" cx="97" cy="41" r="4.5" fill="rgba(255,255,255,0.55)" />
-        </g>
 
         {/* Entire truck group bobs up and down */}
         <g className="truck-group" filter="url(#truckShadow)">
 
-          {/* === TRUCK BODY === */}
-          {/* Main body (kitchen section) */}
-          <rect x="18" y="52" width="212" height="98" rx="8" fill="#8B2C2C" />
+          {/* === TRUCK BODY (kitchen section) === */}
 
-          {/* Roof accent stripe */}
-          <rect x="18" y="52" width="212" height="14" rx="8" fill="#7A2424" />
-          <rect x="18" y="60" width="212" height="6" fill="#7A2424" />
+          {/* White upper body */}
+          <rect x="18" y="52" width="212" height="98" rx="8" fill="#EFEFEF" />
 
-          {/* Gold trim along bottom of body */}
-          <rect x="18" y="138" width="212" height="7" rx="2" fill="#C89B3C" />
+          {/* Red lower band with jagged lightning bolt divider */}
+          <path
+            d="M 18,102
+               L 40,102 L 49,116 L 58,102
+               L 82,102 L 91,116 L 100,102
+               L 124,102 L 133,116 L 142,102
+               L 166,102 L 175,116 L 184,102
+               L 230,102
+               L 230,155 L 18,155 Z"
+            fill="#CC2222"
+            clipPath="url(#bodyClipRed)"
+          />
 
-          {/* Gold trim along top of body */}
-          <rect x="18" y="52" width="212" height="4" rx="2" fill="#C89B3C" />
+          {/* Silver trim along top of body */}
+          <rect x="18" y="52" width="212" height="5" rx="2" fill="#C8C8C8" />
 
-          {/* === SERVING WINDOW AREA === */}
-          {/* Window frame (gold) */}
-          <rect x="54" y="42" width="86" height="77" rx="6" fill="#C89B3C" />
-          {/* Window opening (dark inside) */}
-          <rect x="58" y="46" width="78" height="68" rx="4" fill="#1C0F0F" />
-          {/* Window sill / counter */}
-          <rect x="50" y="108" width="94" height="9" rx="3" fill="#C89B3C" />
+          {/* Silver trim along bottom of body */}
+          <rect x="18" y="143" width="212" height="7" rx="2" fill="#BBBBBB" />
 
-          {/* Logo image inside window */}
+          {/* === SERVING HATCH (center-upper area) === */}
+          <rect x="68" y="56" width="60" height="44" rx="3" fill="#CCCCCC" />
+          <rect x="71" y="59" width="54" height="38" rx="2" fill="#A8D8F0" opacity="0.7" />
+          {/* Hatch sill */}
+          <rect x="64" y="98" width="68" height="6" rx="2" fill="#BBBBBB" />
+
+          {/* === "Homemade Polish Dumplings" text — left side of body === */}
+          {/* Dark outline behind text for legibility */}
+          <text
+            x="21"
+            y="119"
+            fontSize="11"
+            fontWeight="bold"
+            fontStyle="italic"
+            fontFamily="'Segoe Script', 'Brush Script MT', 'Comic Sans MS', cursive"
+            fill="#880000"
+            stroke="#880000"
+            strokeWidth="3"
+            strokeLinejoin="round"
+            paintOrder="stroke"
+          >
+            Homemade
+          </text>
+          <text
+            x="21"
+            y="132"
+            fontSize="11"
+            fontWeight="bold"
+            fontStyle="italic"
+            fontFamily="'Segoe Script', 'Brush Script MT', 'Comic Sans MS', cursive"
+            fill="#880000"
+            stroke="#880000"
+            strokeWidth="3"
+            strokeLinejoin="round"
+            paintOrder="stroke"
+          >
+            Polish
+          </text>
+          <text
+            x="21"
+            y="145"
+            fontSize="11"
+            fontWeight="bold"
+            fontStyle="italic"
+            fontFamily="'Segoe Script', 'Brush Script MT', 'Comic Sans MS', cursive"
+            fill="#880000"
+            stroke="#880000"
+            strokeWidth="3"
+            strokeLinejoin="round"
+            paintOrder="stroke"
+          >
+            Dumplings
+          </text>
+          {/* White text on top */}
+          <text
+            x="21"
+            y="119"
+            fontSize="11"
+            fontWeight="bold"
+            fontStyle="italic"
+            fontFamily="'Segoe Script', 'Brush Script MT', 'Comic Sans MS', cursive"
+            fill="white"
+          >
+            Homemade
+          </text>
+          <text
+            x="21"
+            y="132"
+            fontSize="11"
+            fontWeight="bold"
+            fontStyle="italic"
+            fontFamily="'Segoe Script', 'Brush Script MT', 'Comic Sans MS', cursive"
+            fill="white"
+          >
+            Polish
+          </text>
+          <text
+            x="21"
+            y="145"
+            fontSize="11"
+            fontWeight="bold"
+            fontStyle="italic"
+            fontFamily="'Segoe Script', 'Brush Script MT', 'Comic Sans MS', cursive"
+            fill="white"
+          >
+            Dumplings
+          </text>
+
+          {/* === LOGO — right side of body, near the cab (spans white/red boundary) === */}
           <image
             href={logoSrc}
-            x="58" y="46"
-            width="78"
-            height="68"
+            x="143"
+            y="53"
+            width="84"
+            height="95"
             preserveAspectRatio="xMidYMid meet"
             clipPath="url(#logoClip)"
           />
 
           {/* === CAB SECTION (right side) === */}
-          {/* Cab body */}
-          <rect x="225" y="68" width="58" height="82" rx="6" fill="#9B3232" />
-          {/* Cab roof (rounded) */}
-          <rect x="220" y="57" width="50" height="20" rx="6" fill="#7A2424" />
-          {/* Connect roof to body */}
-          <rect x="230" y="65" width="40" height="10" fill="#9B3232" />
+          <rect x="225" y="68" width="58" height="82" rx="6" fill="#EFEFEF" />
+
+          {/* Red lower cab section */}
+          <path
+            d="M 225,102 L 283,102 L 283,152 L 225,152 Z"
+            fill="#CC2222"
+            clipPath="url(#cabClip)"
+          />
+
+          {/* Cab roof */}
+          <rect x="220" y="57" width="50" height="20" rx="6" fill="#DDDDDD" />
+          <rect x="230" y="65" width="40" height="10" fill="#EFEFEF" />
 
           {/* Windshield */}
           <rect x="232" y="71" width="44" height="44" rx="4" fill="#A8D8F0" opacity="0.85" />
-          {/* Windshield glare */}
           <line x1="237" y1="75" x2="250" y2="100" stroke="white" strokeWidth="2" strokeLinecap="round" opacity="0.4" />
 
           {/* Cab door handle */}
-          <rect x="272" y="105" width="8" height="3" rx="1.5" fill="#C89B3C" />
+          <rect x="272" y="105" width="8" height="3" rx="1.5" fill="#BBBBBB" />
 
           {/* Cab door line */}
-          <line x1="230" y1="80" x2="230" y2="148" stroke="#7A2424" strokeWidth="2" />
+          <line x1="230" y1="80" x2="230" y2="148" stroke="#CCCCCC" strokeWidth="1.5" />
 
-          {/* Exhaust pipe */}
-          <rect x="264" y="48" width="8" height="18" rx="3" fill="#555" />
-          <ellipse cx="268" cy="48" rx="5" ry="3" fill="#444" />
-
-          {/* === SIDE DETAILS === */}
-          {/* Restaurant name banner below window */}
-          <rect x="155" y="80" width="64" height="22" rx="4" fill="#C89B3C" />
-          <text
-            x="187"
-            y="95"
-            textAnchor="middle"
-            fontSize="8.5"
-            fontWeight="bold"
-            fontFamily="serif"
-            fill="#8B2C2C"
-            letterSpacing="0.5"
-          >
-            PIEROGIES
-          </text>
-
-          {/* Small decorative dots / rivets */}
-          <circle cx="30" cy="84" r="2.5" fill="#C89B3C" opacity="0.6" />
-          <circle cx="30" cy="122" r="2.5" fill="#C89B3C" opacity="0.6" />
+          {/* Exhaust chimney */}
+          <rect x="248" y="44" width="9" height="20" rx="3" fill="#888" />
+          <ellipse cx="252" cy="44" rx="6" ry="3.5" fill="#666" />
 
           {/* === UNDERCARRIAGE === */}
-          <rect x="22" y="144" width="208" height="8" rx="3" fill="#5C1A1A" />
+          <rect x="22" y="144" width="208" height="8" rx="3" fill="#999" />
 
           {/* Axles */}
-          <rect x="60" y="148" width="4" height="12" rx="2" fill="#333" />
-          <rect x="206" y="148" width="4" height="12" rx="2" fill="#333" />
+          <rect x="60" y="148" width="4" height="12" rx="2" fill="#444" />
+          <rect x="206" y="148" width="4" height="12" rx="2" fill="#444" />
 
           {/* === WHEELS === */}
           {/* Back wheel */}
@@ -176,32 +220,28 @@ export default function AnimatedFoodTruck() {
             <circle cx="64" cy="162" r="22" fill="url(#wheelGrad)" />
             <circle cx="64" cy="162" r="15" fill="#333" />
             <circle cx="64" cy="162" r="6" fill="#888" />
-            {/* Spokes */}
             <line x1="64" y1="147" x2="64" y2="177" stroke="#666" strokeWidth="3" strokeLinecap="round" />
             <line x1="49" y1="162" x2="79" y2="162" stroke="#666" strokeWidth="3" strokeLinecap="round" />
             <line x1="53.4" y1="151.4" x2="74.6" y2="172.6" stroke="#666" strokeWidth="2.5" strokeLinecap="round" />
             <line x1="74.6" y1="151.4" x2="53.4" y2="172.6" stroke="#666" strokeWidth="2.5" strokeLinecap="round" />
-            {/* Hubcap */}
-            <circle cx="64" cy="162" r="5" fill="#C89B3C" />
+            <circle cx="64" cy="162" r="5" fill="#CCCCCC" />
           </g>
 
-          {/* Front wheel (right side / cab side) */}
+          {/* Front wheel (cab side) */}
           <g className="wheel-front" style={{ transformOrigin: "210px 162px" }}>
             <circle cx="210" cy="162" r="22" fill="url(#wheelGrad)" />
             <circle cx="210" cy="162" r="15" fill="#333" />
             <circle cx="210" cy="162" r="6" fill="#888" />
-            {/* Spokes */}
             <line x1="210" y1="147" x2="210" y2="177" stroke="#666" strokeWidth="3" strokeLinecap="round" />
             <line x1="195" y1="162" x2="225" y2="162" stroke="#666" strokeWidth="3" strokeLinecap="round" />
             <line x1="199.4" y1="151.4" x2="220.6" y2="172.6" stroke="#666" strokeWidth="2.5" strokeLinecap="round" />
             <line x1="220.6" y1="151.4" x2="199.4" y2="172.6" stroke="#666" strokeWidth="2.5" strokeLinecap="round" />
-            {/* Hubcap */}
-            <circle cx="210" cy="162" r="5" fill="#C89B3C" />
+            <circle cx="210" cy="162" r="5" fill="#CCCCCC" />
           </g>
 
           {/* Headlight */}
           <rect x="276" y="110" width="8" height="14" rx="3" fill="#FFF9C4" opacity="0.9" />
-          <rect x="276" y="110" width="8" height="14" rx="3" fill="none" stroke="#C89B3C" strokeWidth="1" />
+          <rect x="276" y="110" width="8" height="14" rx="3" fill="none" stroke="#BBBBBB" strokeWidth="1" />
 
         </g>
       </svg>
