@@ -8,15 +8,15 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-[100dvh] w-full bg-background flex justify-center">
-      <div className="w-full max-w-md relative min-h-[100dvh] pb-16 md:pb-0 md:border-x shadow-xl bg-background">
+      <div className="w-full max-w-md relative min-h-[100dvh] pb-16 border-x shadow-xl bg-background">
         <AnimatePresence mode="wait">
           <motion.main
             key={location}
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.25, ease: "easeOut" }}
-            className="min-h-[calc(100dvh-4rem)] md:min-h-[100dvh]"
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="min-h-[calc(100dvh-4rem)]"
           >
             {children}
           </motion.main>

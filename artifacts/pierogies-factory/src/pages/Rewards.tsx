@@ -18,29 +18,29 @@ export default function Rewards() {
   const isLoading = userLoading || balanceLoading;
 
   return (
-    <div className="pb-10">
+    <div className="pb-10" style={{ background: "#F7F1E8" }}>
       {/* ── Header ── */}
       <div
-        className="relative px-5 pt-10 pb-8"
-        style={{ background: "linear-gradient(170deg, #7A1515 0%, #C8201A 100%)" }}
+        className="relative px-5 pt-10 pb-7"
+        style={{ background: "#8B2C2C" }}
       >
-        <div
-          className="absolute bottom-0 left-0 right-0 h-px"
-          style={{ background: "#F5C518" }}
-        />
-        <p className="text-[10px] uppercase tracking-[0.22em] font-semibold mb-1" style={{ color: "rgba(255,255,255,0.45)" }}>
+        <div className="absolute bottom-0 left-0 right-0 h-[3px]" style={{ background: "#C89B3C" }} />
+        <p className="text-[10px] uppercase tracking-[0.22em] font-medium mb-1" style={{ color: "rgba(255,255,255,0.45)" }}>
           My Account
         </p>
-        <h1 className="font-serif text-3xl font-bold uppercase tracking-wide text-white">
+        <h1
+          className="text-3xl font-bold text-white"
+          style={{ fontFamily: "'Playfair Display', serif" }}
+        >
           Rewards
         </h1>
       </div>
 
       <div className="px-4 -mt-1">
         {/* ── Loyalty Card ── */}
-        <div className="mt-6 mb-6">
+        <div className="mt-6 mb-5">
           {isLoading || !user || !balance ? (
-            <Skeleton className="h-48 w-full rounded-2xl" />
+            <Skeleton className="h-48 w-full rounded-xl" />
           ) : (
             <LoyaltyCard
               name={user.displayName}
@@ -53,37 +53,40 @@ export default function Rewards() {
 
         {/* ── Progress bar ── */}
         {balance && (
-          <div className="mb-7">
+          <div className="mb-6 bg-white rounded-lg p-4" style={{ boxShadow: "0 4px 12px rgba(0,0,0,0.08)" }}>
             <div className="flex justify-between items-center mb-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: "#6B6B6B" }}>
                 Next reward
               </span>
-              <span className="text-xs font-bold" style={{ color: "#C8201A" }}>
+              <span className="text-xs font-bold" style={{ color: "#8B2C2C" }}>
                 {Math.max(0, 100 - (balance.pointsBalance % 100))} pts away
               </span>
             </div>
-            <div className="h-2 rounded-full overflow-hidden" style={{ background: "#f0f0f0" }}>
+            <div className="h-2 rounded-full overflow-hidden" style={{ background: "#F4ECE2" }}>
               <div
                 className="h-full rounded-full transition-all duration-500"
                 style={{
                   width: `${(balance.pointsBalance % 100)}%`,
-                  background: "linear-gradient(90deg, #C8201A, #F5C518)",
+                  background: "linear-gradient(90deg, #8B2C2C, #C89B3C)",
                 }}
               />
             </div>
+            <p className="text-[10px] mt-2" style={{ color: "#6B6B6B" }}>
+              {balance.pointsBalance} points earned • {Math.floor(balance.pointsBalance / 100)} rewards redeemed
+            </p>
           </div>
         )}
 
         {/* ── Tabs ── */}
-        <div className="flex gap-0 mb-6 border-b border-border">
+        <div className="flex gap-0 mb-5" style={{ borderBottom: "1px solid #E2E2E2" }}>
           {(["redeem", "history"] as Tab[]).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
               className="flex-1 py-2.5 text-sm font-bold uppercase tracking-wider transition-colors"
               style={{
-                borderBottom: tab === t ? "2px solid #C8201A" : "2px solid transparent",
-                color: tab === t ? "#C8201A" : "#aaa",
+                borderBottom: tab === t ? "2px solid #8B2C2C" : "2px solid transparent",
+                color: tab === t ? "#8B2C2C" : "#9A9A9A",
                 marginBottom: -1,
               }}
             >
@@ -97,7 +100,7 @@ export default function Rewards() {
           <div className="space-y-3">
             {catalogLoading ? (
               Array.from({ length: 3 }).map((_, i) => (
-                <Skeleton key={i} className="h-24 w-full rounded-xl" />
+                <Skeleton key={i} className="h-24 w-full rounded-lg" />
               ))
             ) : catalog?.length ? (
               catalog.map((reward) => (
@@ -109,8 +112,8 @@ export default function Rewards() {
               ))
             ) : (
               <div className="py-14 text-center">
-                <Gift className="mx-auto mb-3 h-10 w-10" style={{ color: "#e5e5e5" }} />
-                <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+                <Gift className="mx-auto mb-3 h-10 w-10" style={{ color: "#E2E2E2" }} />
+                <p className="text-sm font-semibold uppercase tracking-wide" style={{ color: "#6B6B6B" }}>
                   No rewards available
                 </p>
               </div>
@@ -120,7 +123,10 @@ export default function Rewards() {
 
         {/* ── History ── */}
         {tab === "history" && (
-          <div className="rounded-xl overflow-hidden shadow-sm bg-card">
+          <div
+            className="rounded-lg overflow-hidden"
+            style={{ background: "#FFFFFF", boxShadow: "0 4px 12px rgba(0,0,0,0.08)" }}
+          >
             {transactionsLoading ? (
               <div className="p-4 space-y-3">
                 {Array.from({ length: 4 }).map((_, i) => (
@@ -128,18 +134,23 @@ export default function Rewards() {
                 ))}
               </div>
             ) : transactions?.length ? (
-              <div className="divide-y divide-border">
+              <div className="divide-y" style={{ borderColor: "#E2E2E2" }}>
                 {transactions.map((tx) => (
                   <div key={tx.id} className="px-4 py-3 flex items-center justify-between">
                     <div className="min-w-0 mr-4">
-                      <p className="text-sm font-medium text-foreground truncate">{tx.description}</p>
-                      <p className="text-[11px] text-muted-foreground mt-0.5">
+                      <p className="text-sm font-medium truncate" style={{ color: "#1F1F1F" }}>
+                        {tx.description}
+                      </p>
+                      <p className="text-[11px] mt-0.5" style={{ color: "#6B6B6B" }}>
                         {format(new Date(tx.createdAt), "MMM d, yyyy")}
                       </p>
                     </div>
                     <span
-                      className="text-sm font-bold shrink-0 font-serif"
-                      style={{ color: tx.amount > 0 ? "#16a34a" : "#C8201A" }}
+                      className="text-sm font-bold shrink-0"
+                      style={{
+                        fontFamily: "'Playfair Display', serif",
+                        color: tx.amount > 0 ? "#2D7A3A" : "#8B2C2C",
+                      }}
                     >
                       {tx.amount > 0 ? "+" : ""}
                       {tx.amount} pts
@@ -149,10 +160,10 @@ export default function Rewards() {
               </div>
             ) : (
               <div className="py-12 text-center">
-                <p className="text-sm text-muted-foreground uppercase tracking-wide font-semibold">
+                <p className="text-sm font-semibold uppercase tracking-wide" style={{ color: "#6B6B6B" }}>
                   No transactions yet
                 </p>
-                <p className="text-xs text-muted-foreground mt-1">
+                <p className="text-xs mt-1" style={{ color: "#9A9A9A" }}>
                   Visit the food truck to start earning!
                 </p>
               </div>

@@ -1,0 +1,141 @@
+Continue building the current rewards app.
+
+Do NOT restart or rebuild anything.
+
+This is a refinement and enhancement instruction only.
+
+---
+
+## 🎨 BRAND LOCK (APPLY TO ALL EXISTING UI)
+
+Update ALL existing UI components to use this exact design system:
+
+Primary: #8B2C2C
+Primary Hover: #A33636
+
+Background: #F7F1E8
+Alt Background: #F4ECE2
+
+Accent: #C89B3C
+
+Text: #1F1F1F
+Muted Text: #6B6B6B
+
+Border: #E2E2E2
+
+Card: #FFFFFF
+
+Border Radius: 8px
+Shadow: soft and subtle (no heavy shadows)
+
+---
+
+## 🧱 DESIGN CONSISTENCY RULES
+
+Refactor current UI to ensure:
+
+* consistent spacing across all screens
+* consistent button styles
+* consistent card styles
+* consistent typography hierarchy
+* consistent border radius and shadows
+
+Remove any:
+
+* default Tailwind styling
+* mismatched colors
+* inconsistent spacing
+* overly rounded elements
+
+Everything must feel like one cohesive system.
+
+---
+
+## ⭐ SOCIAL INTEGRATION (ADD, DO NOT OVERBUILD)
+
+Add a small, clean section in Profile or Settings:
+
+Title:
+“Follow us for updates & specials”
+
+Include:
+
+Instagram:
+https://www.instagram.com/pierogiesfactory/
+
+Facebook:
+https://www.facebook.com/pierogiesfactory
+
+Design:
+
+* minimal
+* clean icons
+* subtle styling
+* aligned with brand colors
+
+Do NOT make this section large or intrusive.
+
+---
+
+## ⭐ REVIEW PROMPT (SUBTLE TRUST BUILDER)
+
+Add a tasteful review prompt after positive user actions (such as reward redemption or milestone reached):
+
+Text example:
+“Love Pierogies Factory? Leave us a review”
+
+Link:
+https://maps.app.goo.gl/hgruYvuZRUkJjYk48
+
+Design:
+
+* small card or inline section
+* not aggressive
+* easy to dismiss
+* brand-aligned
+
+---
+
+## 🎯 UI POLISH PASS
+
+Do a refinement pass across all current screens:
+
+Improve:
+
+* spacing (more breathing room)
+* hierarchy (clear primary vs secondary elements)
+* button clarity
+* tap targets for mobile
+* loading states
+* empty states
+
+---
+
+## 🚫 DO NOT
+
+* do not rebuild backend logic
+* do not change app structure drastically
+* do not introduce new color palettes
+* do not add unnecessary features
+* do not make the UI look like a generic template
+
+---
+
+## ✅ SUCCESS CRITERIA
+
+The app should now feel:
+
+* consistent
+* clean
+* brand-aligned
+* more premium
+* visually cohesive
+* closer to a real production app
+
+---
+
+## 🔁 FINAL INSTRUCTION
+
+After applying all changes, do a final polish pass and remove anything that still feels generic, inconsistent, or default-styled.
+
+After applying all changes, do a final polish pass and remove anything that still feels generic, inconsistent, or default-styled.

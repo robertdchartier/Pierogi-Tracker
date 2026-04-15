@@ -32,28 +32,35 @@ export function EventCard({ event, showOrder = true }: EventCardProps) {
 
   return (
     <div
-      className="rounded-xl bg-card shadow-sm overflow-hidden"
-      style={{ opacity: past ? 0.6 : 1 }}
+      className="rounded-lg overflow-hidden"
+      style={{
+        background: "#FFFFFF",
+        boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+        opacity: past ? 0.62 : 1,
+      }}
     >
       {/* Date bar */}
       <div
-        className="px-4 py-2 flex items-center gap-3"
+        className="px-4 py-2.5 flex items-center gap-3"
         style={{
-          background: today ? "#C8201A" : past ? "#f0f0f0" : "#1a1a1a",
+          background: today ? "#8B2C2C" : past ? "#F4ECE2" : "#1F1F1F",
         }}
       >
         <span
-          className="font-serif font-bold text-sm uppercase tracking-wider"
-          style={{ color: today || !past ? "#fff" : "#888" }}
+          className="font-semibold text-sm uppercase tracking-wider"
+          style={{
+            fontFamily: "'Playfair Display', serif",
+            color: today ? "#C89B3C" : past ? "#9A9A9A" : "#C89B3C",
+          }}
         >
           {getDateLabel()}
         </span>
         {!past && (
           <>
-            <span style={{ color: "rgba(255,255,255,0.35)" }}>·</span>
+            <span style={{ color: "rgba(200,155,60,0.4)" }}>·</span>
             <span
               className="text-xs font-medium"
-              style={{ color: today ? "rgba(255,255,255,0.75)" : "rgba(255,255,255,0.55)" }}
+              style={{ color: today ? "rgba(255,255,255,0.7)" : "rgba(255,255,255,0.5)" }}
             >
               {format(startTime, "h:mm a")} – {format(endTime, "h:mm a")}
             </span>
@@ -61,8 +68,8 @@ export function EventCard({ event, showOrder = true }: EventCardProps) {
         )}
         {today && (
           <span
-            className="ml-auto text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"
-            style={{ background: "#F5C518", color: "#1a1a1a" }}
+            className="ml-auto text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded"
+            style={{ background: "#C89B3C", color: "#1F1F1F" }}
           >
             Live
           </span>
@@ -71,23 +78,28 @@ export function EventCard({ event, showOrder = true }: EventCardProps) {
 
       {/* Body */}
       <div className="p-4">
-        <h3 className="font-serif font-bold text-lg text-foreground leading-tight mb-2">
+        <h3
+          className="font-bold text-lg leading-tight mb-2"
+          style={{ fontFamily: "'Playfair Display', serif", color: "#1F1F1F" }}
+        >
           {event.name}
         </h3>
 
         <div className="space-y-1.5 mb-4">
           <div className="flex items-start gap-2">
-            <MapPin size={14} className="shrink-0 mt-0.5" style={{ color: "#C8201A" }} />
-            <span className="text-sm text-muted-foreground">{event.locationName}</span>
+            <MapPin size={14} className="shrink-0 mt-0.5" style={{ color: "#8B2C2C" }} />
+            <span className="text-sm" style={{ color: "#6B6B6B" }}>{event.locationName}</span>
           </div>
           {past && (
             <div className="flex items-start gap-2">
-              <Clock size={14} className="shrink-0 mt-0.5 text-muted-foreground" />
-              <span className="text-sm text-muted-foreground">Ended at {format(endTime, "h:mm a")}</span>
+              <Clock size={14} className="shrink-0 mt-0.5" style={{ color: "#9A9A9A" }} />
+              <span className="text-sm" style={{ color: "#9A9A9A" }}>
+                Ended at {format(endTime, "h:mm a")}
+              </span>
             </div>
           )}
           {event.description && (
-            <p className="text-sm text-muted-foreground line-clamp-2 mt-1 leading-relaxed">
+            <p className="text-sm line-clamp-2 mt-1 leading-relaxed" style={{ color: "#6B6B6B" }}>
               {event.description}
             </p>
           )}
@@ -96,16 +108,16 @@ export function EventCard({ event, showOrder = true }: EventCardProps) {
         {!past && showOrder && (
           <button
             onClick={handleOrder}
-            className="w-full flex items-center justify-center gap-2 py-2.5 rounded text-sm font-bold uppercase tracking-wider transition-opacity hover:opacity-90"
+            className="w-full flex items-center justify-center gap-2 py-2.5 rounded text-sm font-semibold uppercase tracking-wider transition-opacity hover:opacity-88"
             style={
               event.orderUrl
-                ? { background: "#C8201A", color: "#fff" }
-                : { background: "#F5C518", color: "#1a1a1a" }
+                ? { background: "#8B2C2C", color: "#fff" }
+                : { background: "#C89B3C", color: "#1F1F1F" }
             }
           >
             {event.orderUrl ? (
               <>
-                Order Ahead <ExternalLink size={14} />
+                Order Ahead <ExternalLink size={13} />
               </>
             ) : (
               "Order at Truck"

@@ -51,12 +51,25 @@ Mobile-first web app for Pierogies Factory, a Polish food truck + catering brand
 - `/api/notifications/*` — Preferences and radius check
 - `/api/dashboard/summary` — Home page summary data
 
-## Brand Identity
+## Brand Identity (locked tokens)
 
-- Primary: Terracotta orange #C8581A
-- Accent: Gold #D4A032
-- Background: Warm cream #FDF6EC
-- Text: Charcoal #2C2C2C
-- Fonts: Playfair Display (headings), DM Sans (body)
+- **Primary (Brand Red)**: #8B2C2C — buttons, headers, active nav, accents
+- **Primary Hover**: #A33636
+- **Golden Accent**: #C89B3C — highlights, badges, card stripes
+- **Background**: #F7F1E8 — warm cream page background
+- **Alt Section BG**: #F4ECE2 — inputs, muted sections
+- **Warm Beige**: #E8D8C3 — dividers, inactive states
+- **Dark Text**: #1F1F1F
+- **Muted Text**: #6B6B6B
+- **Border**: #E2E2E2
+- **Card BG**: #FFFFFF
+- **Fonts**: Playfair Display (headings/serif), Inter (body/sans)
+- **Border Radius**: 8px
+- **Shadow**: 0 4px 12px rgba(0,0,0,0.08)
+- **Brand Assets** (in `attached_assets/`):
+  - Logo: `Pierogies_Logo_1776221793914.JPG` — imported via `@assets/` alias
+  - Truck photo: `Truck_1776221821381.jpg`
+  - Food plate: `Pierogie_Plate_1776221865173.webp`
+  - Polish platter: `Polish_Platter_1776221821379.jpg`
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.

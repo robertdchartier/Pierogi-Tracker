@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import QRCode from "react-qr-code";
 import { format } from "date-fns";
 import { Scan } from "lucide-react";
+import logoSrc from "@assets/Pierogies_Logo_1776221793914.JPG";
 
 interface LoyaltyCardProps {
   name: string;
@@ -20,57 +21,64 @@ export function LoyaltyCard({ name, points, memberSince, userId }: LoyaltyCardPr
         className="relative cursor-pointer"
         style={{ transformStyle: "preserve-3d" }}
         animate={{ rotateY: flipped ? 180 : 0 }}
-        transition={{ duration: 0.52, ease: [0.4, 0, 0.2, 1] }}
+        transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
         onClick={() => setFlipped((f) => !f)}
       >
         {/* ── FRONT ── */}
         <div
-          className="rounded-2xl overflow-hidden"
+          className="rounded-xl overflow-hidden"
           style={{
             backfaceVisibility: "hidden",
             WebkitBackfaceVisibility: "hidden",
-            minHeight: 192,
-            background: "linear-gradient(140deg, #1a1a1a 0%, #2a1a10 60%, #1a1208 100%)",
+            minHeight: 196,
+            background: "linear-gradient(140deg, #1F1F1F 0%, #2A1A10 55%, #1A1208 100%)",
+            boxShadow: "0 8px 24px rgba(0,0,0,0.24)",
           }}
         >
           {/* Gold accent stripe */}
           <div
             className="h-[3px]"
-            style={{ background: "linear-gradient(90deg, #F5C518 0%, #E09A10 50%, #F5C518 100%)" }}
+            style={{ background: "linear-gradient(90deg, #C89B3C 0%, #A87828 50%, #C89B3C 100%)" }}
           />
+
           {/* Subtle diagonal texture */}
           <div
-            className="absolute inset-0 pointer-events-none opacity-[0.035]"
+            className="absolute inset-0 pointer-events-none opacity-[0.03]"
             style={{
               backgroundImage:
-                "repeating-linear-gradient(48deg, #F5C518 0, #F5C518 1px, transparent 1px, transparent 20px)",
+                "repeating-linear-gradient(48deg, #C89B3C 0, #C89B3C 1px, transparent 1px, transparent 20px)",
             }}
           />
 
-          <div className="relative p-6">
-            <div className="flex justify-between items-start mb-7">
-              <div>
-                <p
-                  className="font-serif font-bold uppercase tracking-widest text-sm leading-tight"
-                  style={{ color: "#F5C518" }}
-                >
-                  Pierogies Factory
-                </p>
-                <p
-                  className="text-[10px] uppercase tracking-[0.22em] mt-0.5"
-                  style={{ color: "rgba(255,255,255,0.38)" }}
-                >
-                  Loyalty Member
-                </p>
+          <div className="relative p-5">
+            <div className="flex justify-between items-start mb-6">
+              <div className="flex items-center gap-3">
+                <img
+                  src={logoSrc}
+                  alt="Pierogies Factory"
+                  className="h-10 w-10 rounded object-cover"
+                  style={{ objectPosition: "center" }}
+                />
+                <div>
+                  <p
+                    className="font-bold uppercase tracking-wide text-sm leading-tight"
+                    style={{ fontFamily: "'Playfair Display', serif", color: "#C89B3C" }}
+                  >
+                    Pierogies Factory
+                  </p>
+                  <p className="text-[10px] uppercase tracking-[0.18em] mt-0.5" style={{ color: "rgba(255,255,255,0.35)" }}>
+                    Loyalty Member
+                  </p>
+                </div>
               </div>
               <div className="text-right">
-                <div className="font-serif font-bold text-4xl leading-none" style={{ color: "#F5C518" }}>
+                <div
+                  className="font-bold text-4xl leading-none"
+                  style={{ fontFamily: "'Playfair Display', serif", color: "#C89B3C" }}
+                >
                   {points}
                 </div>
-                <p
-                  className="text-[10px] uppercase tracking-widest mt-1"
-                  style={{ color: "rgba(255,255,255,0.38)" }}
-                >
+                <p className="text-[10px] uppercase tracking-widest mt-1" style={{ color: "rgba(255,255,255,0.35)" }}>
                   Points
                 </p>
               </div>
@@ -79,16 +87,13 @@ export function LoyaltyCard({ name, points, memberSince, userId }: LoyaltyCardPr
             <div className="flex items-end justify-between">
               <div>
                 <p className="text-white font-semibold text-base leading-tight">{name}</p>
-                <p
-                  className="text-[10px] uppercase tracking-wider mt-0.5"
-                  style={{ color: "rgba(255,255,255,0.32)" }}
-                >
+                <p className="text-[10px] uppercase tracking-wider mt-0.5" style={{ color: "rgba(255,255,255,0.30)" }}>
                   Member since {format(new Date(memberSince), "MMM yyyy")}
                 </p>
               </div>
               <div
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider"
-                style={{ background: "rgba(245,197,24,0.14)", color: "#F5C518" }}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded text-[10px] font-bold uppercase tracking-wider"
+                style={{ background: "rgba(200,155,60,0.14)", color: "#C89B3C" }}
               >
                 <Scan size={11} />
                 Tap for QR
@@ -99,21 +104,28 @@ export function LoyaltyCard({ name, points, memberSince, userId }: LoyaltyCardPr
 
         {/* ── BACK ── */}
         <div
-          className="absolute inset-0 rounded-2xl flex flex-col items-center justify-center gap-4"
+          className="absolute inset-0 rounded-xl flex flex-col items-center justify-center gap-4"
           style={{
             backfaceVisibility: "hidden",
             WebkitBackfaceVisibility: "hidden",
             transform: "rotateY(180deg)",
-            background: "#ffffff",
+            background: "#FFFFFF",
+            boxShadow: "0 8px 24px rgba(0,0,0,0.14)",
           }}
         >
-          <p className="font-serif text-sm font-bold uppercase tracking-widest text-foreground">
+          {/* Gold top stripe */}
+          <div className="absolute top-0 left-0 right-0 h-[3px] rounded-t-xl" style={{ background: "#C89B3C" }} />
+
+          <p
+            className="text-sm font-bold uppercase tracking-widest"
+            style={{ fontFamily: "'Playfair Display', serif", color: "#1F1F1F" }}
+          >
             Scan at Register
           </p>
-          <div className="p-3 rounded-xl border-2" style={{ borderColor: "#C8201A" }}>
-            <QRCode value={String(userId)} size={136} fgColor="#1a1a1a" bgColor="#ffffff" />
+          <div className="p-3 rounded-lg" style={{ border: "2px solid #8B2C2C" }}>
+            <QRCode value={String(userId)} size={132} fgColor="#1F1F1F" bgColor="#ffffff" />
           </div>
-          <p className="font-mono text-[10px] tracking-[0.22em]" style={{ color: "#aaa" }}>
+          <p className="font-mono text-[10px] tracking-[0.22em]" style={{ color: "#9A9A9A" }}>
             #{String(userId).padStart(8, "0")}
           </p>
         </div>

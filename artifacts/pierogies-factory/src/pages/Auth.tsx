@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
+import logoSrc from "@assets/Pierogies_Logo_1776221793914.JPG";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -76,29 +77,36 @@ export default function Auth() {
   const isPending = loginMutation.isPending || registerMutation.isPending;
 
   return (
-    <div className="min-h-screen flex flex-col bg-background">
+    <div className="min-h-screen flex flex-col" style={{ background: "#F7F1E8" }}>
       {/* Brand header */}
-      <div className="bg-primary text-primary-foreground pt-14 pb-12 px-6 text-center">
-        <div className="inline-block mb-3">
-          <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center mx-auto mb-4">
-            <span className="font-serif text-2xl font-bold text-secondary-foreground">PF</span>
-          </div>
-        </div>
-        <h1 className="font-serif text-3xl font-bold tracking-wider uppercase mb-1">
-          Pierogies Factory
-        </h1>
-        <p className="text-primary-foreground/75 text-sm uppercase tracking-widest font-medium">
-          Authentic Polish Cuisine
+      <div
+        className="flex flex-col items-center justify-end px-6 pt-10 pb-10"
+        style={{ background: "#8B2C2C", borderBottom: "3px solid #C89B3C" }}
+      >
+        <img
+          src={logoSrc}
+          alt="Pierogies Factory"
+          className="h-28 w-auto object-contain"
+          style={{ filter: "drop-shadow(0 4px 12px rgba(0,0,0,0.4))" }}
+        />
+        <p className="text-xs uppercase tracking-[0.22em] font-medium mt-3" style={{ color: "rgba(255,255,255,0.65)" }}>
+          Denver, Colorado
         </p>
       </div>
 
       {/* Form card */}
-      <div className="flex-1 px-6 -mt-6 relative z-10">
-        <div className="bg-card rounded-t-3xl shadow-xl pt-8 pb-10 px-6 min-h-full border-0">
-          <h2 className="font-serif text-xl font-bold text-center mb-1 uppercase tracking-wide">
+      <div className="flex-1 px-5 -mt-5 relative z-10">
+        <div
+          className="rounded-t-2xl shadow-xl pt-7 pb-10 px-6 min-h-full"
+          style={{ background: "#FFFFFF", boxShadow: "0 -4px 24px rgba(0,0,0,0.10)" }}
+        >
+          <h2
+            className="text-xl font-bold text-center mb-1"
+            style={{ fontFamily: "'Playfair Display', serif", color: "#1F1F1F" }}
+          >
             {isSignup ? "Join Our Loyalty Club" : "Welcome Back"}
           </h2>
-          <p className="text-muted-foreground text-sm text-center mb-8">
+          <p className="text-sm text-center mb-7" style={{ color: "#6B6B6B" }}>
             {isSignup
               ? "Sign up to earn points and get exclusive rewards"
               : "Sign in to your account"}
@@ -112,7 +120,7 @@ export default function Auth() {
                   name="displayName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="font-semibold text-xs uppercase tracking-wider">
+                      <FormLabel className="font-semibold text-xs uppercase tracking-wider" style={{ color: "#1F1F1F" }}>
                         Full Name
                       </FormLabel>
                       <FormControl>
@@ -120,6 +128,7 @@ export default function Auth() {
                           placeholder="Jan Kowalski"
                           autoComplete="name"
                           data-testid="input-display-name"
+                          style={{ background: "#F4ECE2", border: "1px solid #E2E2E2" }}
                           {...field}
                         />
                       </FormControl>
@@ -132,7 +141,7 @@ export default function Auth() {
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="font-semibold text-xs uppercase tracking-wider">
+                      <FormLabel className="font-semibold text-xs uppercase tracking-wider" style={{ color: "#1F1F1F" }}>
                         Email Address
                       </FormLabel>
                       <FormControl>
@@ -141,6 +150,7 @@ export default function Auth() {
                           autoComplete="email"
                           placeholder="jan@example.com"
                           data-testid="input-email-signup"
+                          style={{ background: "#F4ECE2", border: "1px solid #E2E2E2" }}
                           {...field}
                         />
                       </FormControl>
@@ -153,7 +163,7 @@ export default function Auth() {
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="font-semibold text-xs uppercase tracking-wider">
+                      <FormLabel className="font-semibold text-xs uppercase tracking-wider" style={{ color: "#1F1F1F" }}>
                         Password
                       </FormLabel>
                       <FormControl>
@@ -162,6 +172,7 @@ export default function Auth() {
                           autoComplete="new-password"
                           placeholder="At least 6 characters"
                           data-testid="input-password-signup"
+                          style={{ background: "#F4ECE2", border: "1px solid #E2E2E2" }}
                           {...field}
                         />
                       </FormControl>
@@ -171,7 +182,8 @@ export default function Auth() {
                 />
                 <Button
                   type="submit"
-                  className="w-full mt-6 h-12 text-base font-serif font-bold uppercase tracking-wider rounded-lg bg-primary hover:bg-primary/90"
+                  className="w-full mt-5 h-12 text-sm font-bold uppercase tracking-wider rounded-lg"
+                  style={{ background: "#8B2C2C", color: "#FFFFFF" }}
                   disabled={isPending}
                   data-testid="button-signup-submit"
                 >
@@ -188,7 +200,7 @@ export default function Auth() {
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="font-semibold text-xs uppercase tracking-wider">
+                      <FormLabel className="font-semibold text-xs uppercase tracking-wider" style={{ color: "#1F1F1F" }}>
                         Email Address
                       </FormLabel>
                       <FormControl>
@@ -197,6 +209,7 @@ export default function Auth() {
                           autoComplete="email"
                           placeholder="jan@example.com"
                           data-testid="input-email-login"
+                          style={{ background: "#F4ECE2", border: "1px solid #E2E2E2" }}
                           {...field}
                         />
                       </FormControl>
@@ -209,7 +222,7 @@ export default function Auth() {
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="font-semibold text-xs uppercase tracking-wider">
+                      <FormLabel className="font-semibold text-xs uppercase tracking-wider" style={{ color: "#1F1F1F" }}>
                         Password
                       </FormLabel>
                       <FormControl>
@@ -217,6 +230,7 @@ export default function Auth() {
                           type="password"
                           autoComplete="current-password"
                           data-testid="input-password-login"
+                          style={{ background: "#F4ECE2", border: "1px solid #E2E2E2" }}
                           {...field}
                         />
                       </FormControl>
@@ -226,7 +240,8 @@ export default function Auth() {
                 />
                 <Button
                   type="submit"
-                  className="w-full mt-6 h-12 text-base font-serif font-bold uppercase tracking-wider rounded-lg bg-primary hover:bg-primary/90"
+                  className="w-full mt-5 h-12 text-sm font-bold uppercase tracking-wider rounded-lg"
+                  style={{ background: "#8B2C2C", color: "#FFFFFF" }}
                   disabled={isPending}
                   data-testid="button-login-submit"
                 >
@@ -240,17 +255,18 @@ export default function Auth() {
           <div className="mt-8 text-center">
             <div className="relative mb-6">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-border" />
+                <div className="w-full border-t" style={{ borderColor: "#E2E2E2" }} />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-card px-3 text-muted-foreground tracking-wider">or</span>
+                <span className="bg-white px-3 tracking-wider" style={{ color: "#6B6B6B" }}>or</span>
               </div>
             </div>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm" style={{ color: "#6B6B6B" }}>
               {isSignup ? "Already have an account? " : "New to Pierogies Factory? "}
               <button
                 type="button"
-                className="font-bold text-primary underline-offset-4 hover:underline"
+                className="font-bold underline-offset-4 hover:underline"
+                style={{ color: "#8B2C2C" }}
                 onClick={() => setLocation(isSignup ? "/login" : "/signup")}
                 data-testid="link-auth-toggle"
               >

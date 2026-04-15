@@ -14,8 +14,12 @@ export function BottomNav() {
 
   return (
     <div
-      className="fixed bottom-0 left-0 right-0 z-50 h-16 flex items-center px-2 border-t md:hidden"
-      style={{ background: "#fff", borderColor: "#e5e5e5" }}
+      className="fixed bottom-0 left-0 right-0 z-50 h-16 flex items-center px-1"
+      style={{
+        background: "#FFFFFF",
+        borderTop: "1px solid #E2E2E2",
+        boxShadow: "0 -2px 12px rgba(0,0,0,0.06)",
+      }}
     >
       {navItems.map((item) => {
         const isActive = location === item.href;
@@ -24,24 +28,31 @@ export function BottomNav() {
           <Link
             key={item.href}
             href={item.href}
-            className="flex-1 flex flex-col items-center justify-center gap-1 transition-all"
+            className="flex-1 flex flex-col items-center justify-center gap-0.5 py-2 transition-all"
             data-testid={`nav-${item.label.toLowerCase()}`}
           >
             <div
-              className={`flex flex-col items-center justify-center gap-1 transition-all ${isActive ? "scale-110" : "opacity-50"}`}
+              className="flex flex-col items-center justify-center gap-0.5 transition-all"
+              style={{ transform: isActive ? "translateY(-1px)" : "none" }}
             >
               <Icon
-                size={22}
-                strokeWidth={isActive ? 2.5 : 2}
-                style={{ color: isActive ? "#C8201A" : undefined }}
+                size={21}
+                strokeWidth={isActive ? 2.2 : 1.8}
+                style={{ color: isActive ? "#8B2C2C" : "#9A9A9A" }}
               />
               <span
-                className="text-[9px] font-bold uppercase tracking-wider"
-                style={{ color: isActive ? "#C8201A" : undefined }}
+                className="text-[9px] font-semibold uppercase tracking-wider"
+                style={{ color: isActive ? "#8B2C2C" : "#9A9A9A" }}
               >
                 {item.label}
               </span>
             </div>
+            {isActive && (
+              <div
+                className="absolute bottom-0 w-8 h-0.5 rounded-t-full"
+                style={{ background: "#8B2C2C" }}
+              />
+            )}
           </Link>
         );
       })}
