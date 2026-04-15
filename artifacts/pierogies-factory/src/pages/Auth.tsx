@@ -125,10 +125,11 @@ export default function Auth() {
                       </FormLabel>
                       <FormControl>
                         <Input
+                          type="text"
                           placeholder="Jan Kowalski"
                           autoComplete="name"
                           data-testid="input-display-name"
-                          style={{ background: "#F4ECE2", border: "1px solid #E2E2E2" }}
+                          style={{ background: "#F4ECE2", border: "1px solid #E2E2E2", color: "#1F1F1F" }}
                           {...field}
                         />
                       </FormControl>
@@ -146,11 +147,11 @@ export default function Auth() {
                       </FormLabel>
                       <FormControl>
                         <Input
-                          inputMode="email"
+                          type="email"
                           autoComplete="email"
                           placeholder="jan@example.com"
                           data-testid="input-email-signup"
-                          style={{ background: "#F4ECE2", border: "1px solid #E2E2E2" }}
+                          style={{ background: "#F4ECE2", border: "1px solid #E2E2E2", color: "#1F1F1F" }}
                           {...field}
                         />
                       </FormControl>
@@ -172,7 +173,7 @@ export default function Auth() {
                           autoComplete="new-password"
                           placeholder="At least 6 characters"
                           data-testid="input-password-signup"
-                          style={{ background: "#F4ECE2", border: "1px solid #E2E2E2" }}
+                          style={{ background: "#F4ECE2", border: "1px solid #E2E2E2", color: "#1F1F1F" }}
                           {...field}
                         />
                       </FormControl>
@@ -205,11 +206,11 @@ export default function Auth() {
                       </FormLabel>
                       <FormControl>
                         <Input
-                          inputMode="email"
+                          type="email"
                           autoComplete="email"
                           placeholder="jan@example.com"
                           data-testid="input-email-login"
-                          style={{ background: "#F4ECE2", border: "1px solid #E2E2E2" }}
+                          style={{ background: "#F4ECE2", border: "1px solid #E2E2E2", color: "#1F1F1F" }}
                           {...field}
                         />
                       </FormControl>
@@ -230,7 +231,7 @@ export default function Auth() {
                           type="password"
                           autoComplete="current-password"
                           data-testid="input-password-login"
-                          style={{ background: "#F4ECE2", border: "1px solid #E2E2E2" }}
+                          style={{ background: "#F4ECE2", border: "1px solid #E2E2E2", color: "#1F1F1F" }}
                           {...field}
                         />
                       </FormControl>
