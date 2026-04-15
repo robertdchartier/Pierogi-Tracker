@@ -1,0 +1,416 @@
+BUILD: Pierogies Factory — Rewards + Food Truck Tracker App
+VERSION: MVP 1.0
+TARGET PLATFORM: Replit (React + Node.js + Supabase)
+
+==========================================================
+🧠 WHAT YOU ARE BUILDING
+==========================================================
+
+A premium mobile-first web application for Pierogies Factory
+(https://www.pierogiesfactory.com), a Polish food truck + catering
+brand based in Denver, Colorado.
+
+The app has two core systems:
+  1. A loyalty rewards wallet with a scannable user identity (QR code)
+  2. A food truck event tracker with map + list views
+
+This is an MVP. Build it clean, fast, and structured for future growth.
+Do NOT cut corners on architecture. Do NOT build throwaway code.
+
+==========================================================
+🏗️ TECH STACK — USE EXACTLY THIS
+==========================================================
+
+FRONTEND:
+  - React (Vite)
+  - Tailwind CSS (v3)
+  - React Router v6 (client-side navigation)
+  - react-qr-code (for loyalty QR generation)
+  - Mapbox GL JS (for truck tracker map)
+  - Framer Motion (for page transitions and micro-interactions)
+  - Lucide React (icons)
+
+BACKEND:
+  - Node.js + Express
+  - Supabase (Postgres + Auth + Realtime)
+  - Supabase client SDK on both front and backend
+
+DEPLOYMENT TARGET:
+  - Replit (full-stack, single repo)
+  - Frontend: /client directory
+  - Backend: /server directory
+  - Root: package.json with concurrently script
+
+==========================================================
+📁 PROJECT STRUCTURE — FOLLOW EXACTLY
+==========================================================
+
+/
+├── client/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── layout/
+│   │   │   │   ├── NavBar.jsx
+│   │   │   │   └── PageWrapper.jsx
+│   │   │   ├── rewards/
+│   │   │   │   ├── LoyaltyCard.jsx
+│   │   │   │   ├── PointsDisplay.jsx
+│   │   │   │   ├── RewardsList.jsx
+│   │   │   │   └── ScannerQR.jsx
+│   │   │   ├── tracker/
+│   │   │   │   ├── TruckMap.jsx
+│   │   │   │   ├── EventCard.jsx
+│   │   │   │   └── EventList.jsx
+│   │   │   └── notifications/
+│   │   │       └── RadiusSettings.jsx
+│   │   ├── pages/
+│   │   │   ├── Home.jsx
+│   │   │   ├── Rewards.jsx
+│   │   │   ├── TruckTracker.jsx
+│   │   │   ├── Events.jsx
+│   │   │   └── Profile.jsx
+│   │   ├── hooks/
+│   │   │   ├── useAuth.js
+│   │   │   ├── useEvents.js
+│   │   │   └── useRewards.js
+│   │   ├── lib/
+│   │   │   ├── supabase.js
+│   │   │   └── mapbox.js
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   └── index.html
+├── server/
+│   ├── routes/
+│   │   ├── auth.js
+│   │   ├── events.js
+│   │   ├── rewards.js
+│   │   └── notifications.js
+│   ├── middleware/
+│   │   └── authGuard.js
+│   ├── lib/
+│   │   └── supabaseAdmin.js
+│   └── index.js
+├── .env.example
+├── package.json
+└── README.md
+
+==========================================================
+🔐 AUTHENTICATION
+==========================================================
+
+Use Supabase Auth for all user management.
+
+IMPLEMENT:
+  - Email + password sign up and login
+  - Supabase session persistence (localStorage)
+  - Protected routes (redirect to /login if no session)
+  - User profile record auto-created on sign up in a
+    "profiles" table (id, email, display_name, created_at)
+  - Auth context via React Context API (useAuth hook)
+
+FUTURE-READY:
+  - Comment placeholder in auth route for phone/OTP login
+  - Supabase supports this natively — just add a note
+
+LOGIN PAGE:
+  - Clean, centered card
+  - Logo area at top
+  - Email + password fields
+  - "Sign Up" toggle
+  - Warm brand colors (see design section)
+
+==========================================================
+🏅 REWARDS SYSTEM
+==========================================================
+
+DATABASE TABLES:
+
+  profiles (auto-created on signup)
+    - id (UUID, FK to auth.users)
+    - display_name (text)
+    - email (text)
+    - avatar_url (text, nullable)
+    - created_at (timestamp)
+
+  reward_points
+    - id (UUID)
+    - user_id (FK to profiles)
+    - points_balance (integer, default 0)
+    - lifetime_points (integer, default 0)
+    - updated_at (timestamp)
+
+  point_transactions
+    - id (UUID)
+    - user_id (FK to profiles)
+    - amount (integer) — positive = earned, negative = redeemed
+    - description (text) — e.g. "Visit reward", "Redeemed: Free Pierogy"
+    - created_at (timestamp)
+
+  rewards_catalog
+    - id (UUID)
+    - name (text) — e.g. "Free Order of 6 Pierogies"
+    - points_required (integer)
+    - description (text)
+    - is_active (boolean)
+    - image_url (text, nullable)
+
+FRONTEND — REWARDS PAGE (/rewards):
+  - Top section: Loyalty Card component (see below)
+  - Middle: Points balance + tier display (MVP: just show points)
+  - Bottom: Scrollable rewards catalog with "Redeem" buttons
+    (buttons show toast: "Coming Soon — POS integration pending")
+  - Transaction history tab showing past point events
+
+LOYALTY CARD COMPONENT (LoyaltyCard.jsx):
+  - Styled like a physical loyalty card
+  - Shows: user name, points balance, member since date
+  - Has a "Show QR" button that expands to display QR code
+  - QR code value = user UUID from Supabase auth
+  - Use react-qr-code library
+  - Add comment: "// Future: This QR will be scanned by Square/Toast POS"
+  - Card should feel premium — dark background, gold accent text,
+    subtle texture or gradient
+
+REWARDS LOGIC (MVP):
+  - Points are NOT auto-earned yet (no POS)
+  - Admin can manually add points via a simple admin API route
+  - POST /api/rewards/add-points { user_id, amount, description }
+  - Protected by admin middleware (check a role field in profiles)
+
+==========================================================
+🚛 FOOD TRUCK TRACKER
+==========================================================
+
+DATABASE TABLE:
+
+  events
+    - id (UUID)
+    - name (text) — e.g. "Pierogies Factory @ Civic Center"
+    - location_name (text) — e.g. "Civic Center Park, Denver CO"
+    - lat (float)
+    - lng (float)
+    - start_time (timestamptz)
+    - end_time (timestamptz)
+    - description (text)
+    - order_url (text, nullable) — placeholder for future ordering link
+    - is_active (boolean)
+    - created_at (timestamp)
+
+SEED 5 MOCK EVENTS in Denver metro area when DB is first set up:
+  - Spread across different neighborhoods
+  - Set realistic times (e.g. lunch 11am–2pm, dinner 5pm–8pm)
+  - Include lat/lng for Denver landmarks
+
+FRONTEND — TRUCK TRACKER PAGE (/tracker):
+  - Toggle between Map View and List View (tab UI at top)
+
+  MAP VIEW:
+    - Mapbox GL JS map centered on Denver (39.7392, -104.9903)
+    - Zoom level 11
+    - Custom marker for each active event (use pierogi emoji or
+      custom SVG pin — warm orange color)
+    - Clicking a marker opens a popup with event name, time, location,
+      and a "View Details" button
+
+  LIST VIEW:
+    - Scrollable cards (EventCard.jsx)
+    - Each card shows:
+        • Event name (bold)
+        • Location name
+        • Date + time window (formatted nicely)
+        • Short description
+        • "Order Now" button (links to order_url or shows
+          toast "Online ordering coming soon!")
+    - Cards sorted by start_time ascending
+    - Filter: show only future/active events by default
+    - Add a "Show Past Events" toggle
+
+BACKEND:
+  - GET /api/events — returns all active future events
+  - GET /api/events/all — returns all events (admin only)
+  - POST /api/events — create event (admin only)
+  - PATCH /api/events/:id — update event (admin only)
+  - DELETE /api/events/:id — soft delete (set is_active = false)
+
+==========================================================
+🔔 RADIUS NOTIFICATION SYSTEM (STRUCTURE ONLY)
+==========================================================
+
+DATABASE TABLE:
+
+  notification_preferences
+    - id (UUID)
+    - user_id (FK to profiles)
+    - zip_code (text)
+    - radius_miles (integer, default 10)
+    - notifications_enabled (boolean, default true)
+    - updated_at (timestamp)
+
+FRONTEND — PROFILE PAGE (/profile):
+  - Section: "Truck Alerts"
+  - Input: ZIP code field
+  - Dropdown: Radius preference (5 mi / 10 mi / 25 mi / 50 mi)
+  - Toggle: Enable/disable notifications
+  - Save button (saves to notification_preferences table)
+
+BACKEND:
+  - GET /api/notifications/preferences — get user prefs
+  - PATCH /api/notifications/preferences — update prefs
+  - POST /api/notifications/check-radius — mock endpoint
+    that compares user ZIP/radius against upcoming events
+    and returns matching events (use Haversine formula or
+    simple bounding box for MVP)
+
+Add comments throughout: "// Future: Connect to push notification
+service (Firebase FCM or OneSignal) here"
+
+==========================================================
+🗺️ NAVIGATION STRUCTURE
+==========================================================
+
+Use React Router v6 with a persistent bottom navigation bar
+on mobile and a sidebar/top nav on desktop.
+
+ROUTES:
+  /           → Home.jsx
+  /rewards    → Rewards.jsx
+  /tracker    → TruckTracker.jsx
+  /events     → Events.jsx (same data as tracker, list-only view)
+  /profile    → Profile.jsx
+  /login      → Login.jsx (public)
+  /signup     → Signup.jsx (public)
+
+NAV ITEMS (bottom bar on mobile):
+  🏠 Home
+  🏅 Rewards
+  🚛 Tracker
+  📅 Events
+  👤 Profile
+
+All routes except /login and /signup require auth.
+Wrap protected routes in an AuthGuard component.
+
+==========================================================
+🏠 HOME PAGE
+==========================================================
+
+Sections (top to bottom):
+  1. Hero banner — brand name, tagline ("Homemade. Handcrafted. Hot.")
+     with a background image placeholder (use a warm gradient for MVP)
+  2. Quick Actions row — 3 icon cards:
+       "My Rewards" → /rewards
+       "Find Our Truck" → /tracker
+       "Upcoming Events" → /events
+  3. Points Snapshot — compact loyalty card widget showing
+     current points balance (fetched live)
+  4. Next Event card — pulls the next upcoming event and
+     shows it prominently with time countdown
+
+==========================================================
+🎨 DESIGN SYSTEM
+==========================================================
+
+BRAND PALETTE:
+  --color-primary: #C8581A      /* warm terracotta orange */
+  --color-primary-dark: #9E3D0E /* deep rust */
+  --color-cream: #FDF6EC        /* warm off-white background */
+  --color-charcoal: #2C2C2C     /* near-black text */
+  --color-gold: #D4A032         /* loyalty card accent */
+  --color-card-bg: #FFFFFF
+  --color-muted: #8A7E72        /* warm gray for secondary text */
+
+TYPOGRAPHY:
+  Display font: 'Playfair Display' (Google Fonts) — headings, card titles
+  Body font: 'DM Sans' (Google Fonts) — body text, labels, nav
+
+COMPONENT STYLE RULES:
+  - Border radius: 16px for cards, 12px for buttons, 8px for inputs
+  - Cards: white background, subtle shadow (box-shadow: 0 2px 12px rgba(0,0,0,0.08))
+  - Buttons (primary): --color-primary background, white text, rounded-full
+  - Bottom nav: white background, border-top, active icon = --color-primary
+  - Page transitions: Framer Motion fade + slide up (0.25s ease)
+  - Mobile-first breakpoints: sm: 640px, md: 768px, lg: 1024px
+
+LOYALTY CARD SPECIFIC:
+  - Dark card: background linear-gradient(135deg, #2C2C2C, #1a1a1a)
+  - Gold text accents for name and points
+  - Subtle embossed border using box-shadow
+  - QR code on white inset panel
+
+==========================================================
+⚙️ ENVIRONMENT VARIABLES
+==========================================================
+
+Create .env.example with these keys:
+
+  VITE_SUPABASE_URL=
+  VITE_SUPABASE_ANON_KEY=
+  VITE_MAPBOX_TOKEN=
+  SUPABASE_SERVICE_ROLE_KEY=   # server-side only, never expose to client
+  PORT=3001
+
+==========================================================
+🔧 PACKAGE.JSON ROOT SCRIPTS
+==========================================================
+
+  "scripts": {
+    "dev": "concurrently \"npm run dev:client\" \"npm run dev:server\"",
+    "dev:client": "cd client && npm run dev",
+    "dev:server": "cd server && node index.js",
+    "build": "cd client && npm run build",
+    "start": "node server/index.js"
+  }
+
+==========================================================
+📋 ADMIN ROUTES (BASIC)
+==========================================================
+
+Create a simple admin section at /admin (hidden from nav).
+Protect it with a role check: profiles.role === 'admin'.
+
+Admin capabilities (MVP):
+  - View all users
+  - Add points to a user manually
+  - Create / edit / deactivate events
+  - View upcoming events
+
+This does NOT need a full UI. A clean, functional admin panel
+with simple forms and tables is sufficient.
+
+==========================================================
+📝 CODE QUALITY REQUIREMENTS
+==========================================================
+
+- Every file must have a top comment explaining its purpose
+- Every API route must have inline comments for future integrations
+- Use async/await throughout (no .then chains)
+- All API calls from frontend go through /src/lib/ helper files
+- Error states must be handled and shown to the user (toast or inline)
+- Loading skeletons on all data-fetching components
+- No hardcoded secrets anywhere
+
+==========================================================
+🚀 DELIVERABLE CHECKLIST
+==========================================================
+
+When done, the app must have:
+
+  ✅ Working auth (sign up, login, logout, session persistence)
+  ✅ Rewards page with points display and QR code
+  ✅ Rewards catalog (mock items, redeem buttons with toast)
+  ✅ Food truck tracker with Mapbox map + markers
+  ✅ Event list view with EventCards
+  ✅ Home page with next event and points snapshot
+  ✅ Profile page with notification preference form
+  ✅ Bottom nav on mobile, responsive on desktop
+  ✅ Supabase DB tables created via SQL migration file
+  ✅ 5 seeded mock events in Denver area
+  ✅ Clean, premium UI using design system above
+  ✅ Admin route for managing events and points
+  ✅ .env.example with all required keys
+  ✅ README with setup instructions
+
+BEGIN BUILDING NOW. Follow the structure exactly.
+Do not deviate from the tech stack.
+Do not skip any section.
+Build in this order: DB schema → Auth → Home → Rewards → Tracker → Events → Profile → Admin → Polish.

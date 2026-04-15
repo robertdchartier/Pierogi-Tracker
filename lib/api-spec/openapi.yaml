@@ -3,20 +3,30 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Pierogies Factory API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: events
+    description: Food truck events
+  - name: rewards
+    description: Loyalty rewards
+  - name: notifications
+    description: Notification preferences
+  - name: dashboard
+    description: Dashboard summaries
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +34,374 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBody"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Log in
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Log out
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /profile:
+    patch:
+      operationId: updateProfile
+      tags: [auth]
+      summary: Update user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileBody"
+      responses:
+        "200":
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /events:
+    get:
+      operationId: listEvents
+      tags: [events]
+      summary: List active future events
+      parameters:
+        - name: includePast
+          in: query
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: List of events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Event"
+    post:
+      operationId: createEvent
+      tags: [events]
+      summary: Create event (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateEventBody"
+      responses:
+        "201":
+          description: Event created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+
+  /events/{id}:
+    get:
+      operationId: getEvent
+      tags: [events]
+      summary: Get event by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Event
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateEvent
+      tags: [events]
+      summary: Update event (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateEventBody"
+      responses:
+        "200":
+          description: Event updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Event"
+    delete:
+      operationId: deleteEvent
+      tags: [events]
+      summary: Delete event (admin, soft delete)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Event deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /events/next:
+    get:
+      operationId: getNextEvent
+      tags: [events]
+      summary: Get next upcoming event
+      responses:
+        "200":
+          description: Next event or null
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NextEventResponse"
+
+  /rewards/balance:
+    get:
+      operationId: getRewardsBalance
+      tags: [rewards]
+      summary: Get user points balance
+      responses:
+        "200":
+          description: Points balance
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RewardsBalance"
+
+  /rewards/transactions:
+    get:
+      operationId: listTransactions
+      tags: [rewards]
+      summary: List point transactions
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: Transactions list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PointTransaction"
+
+  /rewards/catalog:
+    get:
+      operationId: listRewardsCatalog
+      tags: [rewards]
+      summary: List available rewards
+      responses:
+        "200":
+          description: Rewards catalog
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RewardItem"
+
+  /rewards/add-points:
+    post:
+      operationId: addPoints
+      tags: [rewards]
+      summary: Add points to user (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddPointsBody"
+      responses:
+        "200":
+          description: Points added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RewardsBalance"
+
+  /rewards/redeem:
+    post:
+      operationId: redeemReward
+      tags: [rewards]
+      summary: Redeem a reward
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RedeemRewardBody"
+      responses:
+        "200":
+          description: Reward redeemed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /notifications/preferences:
+    get:
+      operationId: getNotificationPreferences
+      tags: [notifications]
+      summary: Get notification preferences
+      responses:
+        "200":
+          description: Preferences
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationPreferences"
+    patch:
+      operationId: updateNotificationPreferences
+      tags: [notifications]
+      summary: Update notification preferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateNotificationPreferencesBody"
+      responses:
+        "200":
+          description: Preferences updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NotificationPreferences"
+
+  /notifications/check-radius:
+    post:
+      operationId: checkRadius
+      tags: [notifications]
+      summary: Check events within user radius
+      responses:
+        "200":
+          description: Matching events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Event"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Home page summary data
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +412,308 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+
+    RegisterBody:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+        displayName:
+          type: string
+      required:
+        - email
+        - password
+        - displayName
+
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required:
+        - email
+        - password
+
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/UserProfile"
+        message:
+          type: string
+      required:
+        - user
+        - message
+
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        displayName:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+        role:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - email
+        - displayName
+        - role
+        - createdAt
+
+    UpdateProfileBody:
+      type: object
+      properties:
+        displayName:
+          type: string
+        avatarUrl:
+          type: string
+          nullable: true
+
+    Event:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        locationName:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+        startTime:
+          type: string
+        endTime:
+          type: string
+        description:
+          type: string
+        orderUrl:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - locationName
+        - lat
+        - lng
+        - startTime
+        - endTime
+        - description
+        - isActive
+        - createdAt
+
+    CreateEventBody:
+      type: object
+      properties:
+        name:
+          type: string
+        locationName:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+        startTime:
+          type: string
+        endTime:
+          type: string
+        description:
+          type: string
+        orderUrl:
+          type: string
+          nullable: true
+      required:
+        - name
+        - locationName
+        - lat
+        - lng
+        - startTime
+        - endTime
+        - description
+
+    UpdateEventBody:
+      type: object
+      properties:
+        name:
+          type: string
+        locationName:
+          type: string
+        lat:
+          type: number
+        lng:
+          type: number
+        startTime:
+          type: string
+        endTime:
+          type: string
+        description:
+          type: string
+        orderUrl:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+
+    NextEventResponse:
+      type: object
+      properties:
+        event:
+          $ref: "#/components/schemas/Event"
+          nullable: true
+
+    RewardsBalance:
+      type: object
+      properties:
+        pointsBalance:
+          type: integer
+        lifetimePoints:
+          type: integer
+      required:
+        - pointsBalance
+        - lifetimePoints
+
+    PointTransaction:
+      type: object
+      properties:
+        id:
+          type: integer
+        amount:
+          type: integer
+        description:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - amount
+        - description
+        - createdAt
+
+    RewardItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        pointsRequired:
+          type: integer
+        description:
+          type: string
+        isActive:
+          type: boolean
+        imageUrl:
+          type: string
+          nullable: true
+      required:
+        - id
+        - name
+        - pointsRequired
+        - description
+        - isActive
+
+    AddPointsBody:
+      type: object
+      properties:
+        userId:
+          type: integer
+        amount:
+          type: integer
+        description:
+          type: string
+      required:
+        - userId
+        - amount
+        - description
+
+    RedeemRewardBody:
+      type: object
+      properties:
+        rewardId:
+          type: integer
+      required:
+        - rewardId
+
+    NotificationPreferences:
+      type: object
+      properties:
+        id:
+          type: integer
+        zipCode:
+          type: string
+          nullable: true
+        radiusMiles:
+          type: integer
+        notificationsEnabled:
+          type: boolean
+      required:
+        - id
+        - radiusMiles
+        - notificationsEnabled
+
+    UpdateNotificationPreferencesBody:
+      type: object
+      properties:
+        zipCode:
+          type: string
+        radiusMiles:
+          type: integer
+        notificationsEnabled:
+          type: boolean
+
+    DashboardSummary:
+      type: object
+      properties:
+        pointsBalance:
+          type: integer
+        lifetimePoints:
+          type: integer
+        nextEvent:
+          $ref: "#/components/schemas/Event"
+          nullable: true
+        upcomingEventsCount:
+          type: integer
+        recentTransactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/PointTransaction"
+      required:
+        - pointsBalance
+        - lifetimePoints
+        - upcomingEventsCount
+        - recentTransactions
