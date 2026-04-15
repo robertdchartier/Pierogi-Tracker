@@ -129,8 +129,6 @@ router.get("/rewards/status", requireAuth, async (req, res): Promise<void> => {
     .orderBy(desc(nearRewardBoostsTable.createdAt));
 
   const combinedBoostMultiplier = activeBoosts.reduce((acc, b) => acc * b.multiplier, 1.0);
-  const nearRewardBoost = activeBoosts.find((b) => b.boostType === "near_reward") ?? null;
-  const timeBased = activeBoosts.filter((b) => b.boostType === "time_based");
   const reportedBoostMultiplier = activeBoosts.length > 0 ? combinedBoostMultiplier : null;
 
   const catalog = await db
@@ -185,8 +183,6 @@ router.get("/rewards/status", requireAuth, async (req, res): Promise<void> => {
     })),
   });
 
-  void nearRewardBoost;
-  void timeBased;
 });
 
 router.get("/rewards/transactions", requireAuth, async (req, res): Promise<void> => {

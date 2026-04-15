@@ -278,8 +278,6 @@ export default function Rewards() {
 
   const sortedCatalog = catalog ? sortCatalogByPriceBucket(catalog) : [];
 
-  const tier = status?.tier ?? "bronze";
-  const tierLabel = status?.tierLabel ?? "Bronze Member";
   const nearestReward = status?.nearestReward ?? null;
 
   const hasBoost = !!status?.activeBoost && !boostDismissed;
@@ -337,10 +335,9 @@ export default function Rewards() {
             <LoyaltyCard
               name={user.displayName}
               points={balance.pointsBalance}
+              lifetimePoints={balance.lifetimePoints}
               memberSince={user.createdAt}
               userId={user.id}
-              tier={tier}
-              tierLabel={tierLabel}
             />
           )}
         </div>

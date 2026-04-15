@@ -5,52 +5,78 @@ import { format } from "date-fns";
 import { Scan } from "lucide-react";
 import logoSrc from "@assets/Pierogies_Logo_1776221793914.JPG";
 
-const TIER_CONFIG: Record<string, { label: string; bg: string; color: string; border: string }> = {
-  bronze: {
-    label: "Bronze",
-    bg: "rgba(205,127,50,0.18)",
-    color: "#CD7F32",
-    border: "#CD7F32",
-  },
-  silver: {
-    label: "Silver",
-    bg: "rgba(168,169,173,0.18)",
-    color: "#C0C0C0",
-    border: "#C0C0C0",
-  },
-  gold: {
-    label: "Gold",
-    bg: "rgba(200,155,60,0.22)",
-    color: "#C89B3C",
-    border: "#C89B3C",
-  },
-  black: {
+interface TierDef {
+  key: string;
+  label: string;
+  memberLabel: string;
+  minLifetime: number;
+  bg: string;
+  color: string;
+  border: string;
+}
+
+const TIERS: TierDef[] = [
+  {
+    key: "black",
     label: "Black Card",
+    memberLabel: "Black Card",
+    minLifetime: 10000,
     bg: "rgba(255,255,255,0.12)",
     color: "#FFFFFF",
     border: "rgba(255,255,255,0.55)",
   },
-};
+  {
+    key: "gold",
+    label: "Gold",
+    memberLabel: "Gold Member",
+    minLifetime: 5000,
+    bg: "rgba(200,155,60,0.22)",
+    color: "#C89B3C",
+    border: "#C89B3C",
+  },
+  {
+    key: "silver",
+    label: "Silver",
+    memberLabel: "Silver Member",
+    minLifetime: 2000,
+    bg: "rgba(168,169,173,0.18)",
+    color: "#C0C0C0",
+    border: "#C0C0C0",
+  },
+  {
+    key: "bronze",
+    label: "Bronze",
+    memberLabel: "Bronze Member",
+    minLifetime: 0,
+    bg: "rgba(205,127,50,0.18)",
+    color: "#CD7F32",
+    border: "#CD7F32",
+  },
+];
+
+function deriveTier(lifetimePoints: number): TierDef {
+  return TIERS.find((t) => lifetimePoints >= t.minLifetime) ?? TIERS[TIERS.length - 1];
+}
 
 interface LoyaltyCardProps {
   name: string;
   points: number;
+  lifetimePoints: number;
   memberSince: string;
   userId: number;
-  tier?: string;
-  tierLabel?: string;
 }
 
 export function LoyaltyCard({
   name,
   points,
+  lifetimePoints,
   memberSince,
   userId,
-  tier = "bronze",
-  tierLabel = "Bronze Member",
 }: LoyaltyCardProps) {
   const [flipped, setFlipped] = useState(false);
-  const tierCfg = TIER_CONFIG[tier] ?? TIER_CONFIG.bronze;
+  const tierDef = deriveTier(lifetimePoints);
+  const tierCfg = tierDef;
+  const tierLabel = tierDef.memberLabel;
 
   return (
     <div className="w-full select-none" style={{ perspective: "1200px" }}>
