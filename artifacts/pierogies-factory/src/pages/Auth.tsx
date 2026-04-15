@@ -43,7 +43,9 @@ export default function Auth() {
     loginMutation.mutate(
       { data },
       {
-        onSuccess: () => setLocation("/"),
+        onSuccess: () => {
+          window.location.href = "/";
+        },
         onError: (err: any) =>
           toast({
             title: "Login failed",
@@ -58,7 +60,9 @@ export default function Auth() {
     registerMutation.mutate(
       { data },
       {
-        onSuccess: () => setLocation("/"),
+        onSuccess: () => {
+          window.location.href = "/";
+        },
         onError: (err: any) =>
           toast({
             title: "Sign up failed",

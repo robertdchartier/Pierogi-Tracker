@@ -26,6 +26,7 @@ app.use(
     },
   }),
 );
+app.set("trust proxy", 1);
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -35,9 +36,11 @@ app.use(
     secret: process.env.SESSION_SECRET || "pierogies-factory-secret",
     resave: false,
     saveUninitialized: false,
+    proxy: true,
     cookie: {
-      secure: false,
+      secure: "auto",
       httpOnly: true,
+      sameSite: "lax",
       maxAge: 7 * 24 * 60 * 60 * 1000,
     },
   }),

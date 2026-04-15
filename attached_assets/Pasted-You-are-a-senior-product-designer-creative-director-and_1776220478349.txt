@@ -1,0 +1,447 @@
+You are a senior product designer, creative director, and full-stack front-end engineer working INSIDE an existing Replit project.
+
+Your job is NOT to create a generic AI-looking redesign.
+
+Your job is to transform the EXISTING Pierogies Factory website and rewards app into a premium, polished, brand-consistent experience that feels custom-built, modern, cinematic, and production-ready.
+
+This is an UPGRADE of the current brand and current codebase — NOT a rebrand.
+
+---
+
+## PRIMARY GOAL
+
+Take the existing project and turn it into a:
+
+* high-end restaurant website
+* premium rewards app
+* cohesive brand experience
+
+while preserving:
+
+* current business logic
+* current brand identity
+* current brand colors
+* current logo
+* current food photography style
+* current core navigation and usability
+
+The result should feel like:
+
+**“the same Pierogies Factory, but dramatically more premium, modern, and memorable.”**
+
+Not flashy nonsense.
+Not startup SaaS beige.
+Not AI slop.
+Not overdesigned.
+Not a different brand.
+
+---
+
+## IMPORTANT BRAND CONTEXT
+
+Current website:
+https://www.pierogiesfactory.com/
+
+Brand:
+
+* Pierogies Factory
+* authentic Polish fast-casual food brand
+* warm, handmade, approachable, family-driven
+* existing visual identity must be preserved and elevated
+
+Current site direction to preserve:
+
+* clear structure
+* straightforward ordering mindset
+* familiar content and photos
+* recognizable brand feel
+
+Do NOT invent a new brand system that clashes with the current site.
+
+---
+
+## FIRST TASK: AUDIT BEFORE CHANGING ANYTHING
+
+Before making code changes, inspect the current codebase and produce a short implementation plan that includes:
+
+1. current stack/framework
+2. current routing structure
+3. reusable components already present
+4. rewards app screens and flows
+5. website screens and sections
+6. what should be preserved
+7. what should be restyled
+8. what should be rebuilt
+9. where 3D should be added
+10. what design-system tokens should be introduced
+
+Then proceed with implementation.
+
+Do not ask me unnecessary questions unless the codebase truly blocks progress.
+Make strong, tasteful decisions.
+
+---
+
+## CORE DESIGN DIRECTIVE
+
+This project must look intentionally designed by a strong human designer.
+
+That means:
+
+* a real visual hierarchy
+* disciplined spacing
+* consistent border radii
+* restrained shadows
+* sophisticated typography
+* custom color application
+* clean grids
+* premium image presentation
+* subtle motion with purpose
+* strong contrast and readability
+* polished states for hover, active, loading, empty, success
+
+Avoid every common AI-generated UI problem:
+
+* generic gradients everywhere
+* random icon usage
+* mismatched spacing
+* oversized pills on every component
+* bloated cards
+* too many colors
+* low-contrast text
+* fake-dribbble hero sections that hurt usability
+* copy that sounds robotic
+* inconsistent buttons and form fields
+* pointless glassmorphism
+* generic “modern app” look that ignores the brand
+
+---
+
+## DESIGN SYSTEM REQUIREMENTS
+
+Create and apply a unified design system across both the marketing website and rewards app.
+
+### Use a real token system
+
+Implement theme variables for:
+
+* background
+* foreground
+* card
+* muted
+* border
+* primary
+* primary-foreground
+* secondary
+* accent
+* success
+* warning
+* destructive
+* ring
+* radius
+* shadow strengths
+* spacing scale
+
+Use CSS variables and theme tokens throughout the app and site.
+
+### Color direction
+
+Use the EXISTING Pierogies Factory palette or very close extracted values from the current site/logo/photos.
+
+Do not replace the brand palette.
+Do not introduce unrelated trendy colors.
+
+The palette should feel:
+
+* warm
+* appetizing
+* rich
+* slightly elevated
+* handcrafted but clean
+
+### Typography
+
+Use a premium pairing:
+
+* headings: elegant serif or display serif that fits the current brand
+* body/UI: clean highly readable sans-serif
+
+Typography rules:
+
+* strong hierarchy
+* consistent line-heights
+* restrained font sizes
+* no novelty fonts
+* no more than 2 main font families
+
+### Component language
+
+All buttons, cards, badges, inputs, nav items, tabs, modals, and reward widgets must feel like one cohesive system.
+
+No default-looking components.
+No obviously copied starter theme.
+Everything should feel customized for Pierogies Factory.
+
+---
+
+## TECHNICAL UI IMPLEMENTATION DIRECTION
+
+If the current stack supports it, use or migrate toward:
+
+* React / Next.js or the existing React-based stack
+* Tailwind CSS
+* shadcn/ui for primitives only
+* custom theming via CSS variables
+* GSAP for hero/scroll storytelling
+* Framer Motion only where lightweight UI motion is appropriate
+* React Three Fiber + @react-three/drei for 3D if compatible with current architecture
+
+Do NOT rebuild the entire app from scratch unless absolutely necessary.
+Prefer refactoring the current UI into a polished system.
+
+If shadcn/ui is used, do NOT leave it looking default.
+Theme it heavily and customize spacing, radius, shadows, states, and layouts.
+
+---
+
+## WEBSITE REDESIGN GOAL
+
+Transform the website into a “3D pierogie paradise” while keeping it usable, fast, and brand-true.
+
+### Homepage concept
+
+The homepage should feel cinematic and premium.
+
+Hero experience:
+
+* preserve brand familiarity
+* include a 3D pierogi centerpiece
+* the pierogi should rotate slowly
+* as the user scrolls, it transitions downward toward a plate
+* the animation should feel smooth, warm, and intentional
+* subtle steam or atmosphere can be introduced tastefully
+* the 3D should support the brand, not overpower the ordering experience
+
+### Homepage sections
+
+Keep the site easy to understand:
+
+* hero
+* featured menu items
+* about / brand story
+* food truck / restaurant / catering callouts if relevant
+* location and hours
+* order now CTA
+* footer
+
+Preserve the spirit of the existing site structure and messaging, but elevate the design quality dramatically.
+
+### Layout direction
+
+Think:
+
+* premium food photography
+* bold but tasteful hero
+* lots of breathing room
+* strong section rhythm
+* subtle depth and parallax
+* beautiful hover states
+* very clear CTAs
+
+---
+
+## REWARDS APP REDESIGN GOAL
+
+The rewards app currently feels basic and sloppy.
+Make it feel premium, polished, and trustworthy.
+
+This is critical:
+The app should feel like a real customer product, not a prototype.
+
+### App redesign goals
+
+* cleaner onboarding
+* more premium home/dashboard
+* better visual hierarchy
+* clear reward progress
+* better card and panel styling
+* improved spacing
+* stronger CTA styling
+* better typography
+* branded empty states
+* polished loading states
+* more elegant QR/barcode/rewards interactions if present
+* modern but not generic
+
+### App UX direction
+
+The rewards app should feel:
+
+* simple
+* rewarding
+* warm
+* premium
+* easy to use quickly in-store
+* visually tied to the restaurant website
+
+### Screens to audit and improve
+
+If present, redesign and unify:
+
+* splash / landing
+* sign in / sign up
+* rewards dashboard
+* points tracker
+* reward redemption
+* profile
+* settings
+* transaction/history screens
+* referral/invite screens
+* loyalty card / barcode / QR area
+* notifications / offers / promos
+
+---
+
+## 3D IMPLEMENTATION REQUIREMENTS
+
+Add 3D carefully and professionally.
+
+### Use 3D only where it adds value
+
+Primary 3D target:
+
+* homepage hero
+
+Optional secondary 3D usage:
+
+* subtle decorative background accent on rewards dashboard
+* loading moment or onboarding accent
+* reward unlock animation
+
+Do NOT overload every page with 3D.
+
+### Performance constraints
+
+* lazy load 3D assets
+* use a lightweight GLB model
+* create mobile fallback
+* disable or simplify 3D on weak devices
+* preserve fast initial load
+* do not let 3D break layout or responsiveness
+
+### Scroll behavior
+
+Use GSAP scroll storytelling patterns:
+
+* pinned hero if appropriate
+* scrubbed motion
+* smooth transitions
+* no janky scroll hijacking
+* no excessive animation chaining
+
+---
+
+## “NOT AI SLOP” ENFORCEMENT RULES
+
+You must follow these rules strictly:
+
+1. Do not use default starter styles without customizing them.
+2. Do not use randomly generated copy or cheesy marketing filler.
+3. Do not make every section look like a SaaS template.
+4. Do not use giant rounded corners everywhere.
+5. Do not overuse translucent glass cards.
+6. Do not add animation unless it improves clarity or delight.
+7. Do not create five different card styles for the same app.
+8. Do not use more than a tightly controlled set of shadows and radii.
+9. Do not make the app look like a crypto dashboard.
+10. Do not make the restaurant website look like a tech startup.
+11. Do not break the current logic just to improve visuals.
+12. Do not change the brand identity.
+
+Every visual choice should answer:
+“Would a strong designer intentionally do this for THIS brand?”
+
+---
+
+## IMPLEMENTATION STYLE
+
+Work in this order:
+
+### Phase 1 — Audit
+
+* inspect codebase
+* summarize current structure
+* identify reusable components and problem areas
+
+### Phase 2 — Design System
+
+* create design tokens
+* unify colors, type, spacing, radii, shadows
+* implement reusable primitives
+
+### Phase 3 — Rewards App Polish
+
+* restyle existing app screens
+* improve hierarchy, clarity, spacing, and states
+* preserve logic and flows
+
+### Phase 4 — Website Upgrade
+
+* redesign the website using the same brand identity
+* add cinematic 3D homepage hero
+* improve sections and CTAs
+
+### Phase 5 — Final Refinement
+
+* tighten responsiveness
+* optimize motion/performance
+* polish interactions
+* remove anything that feels generic or unfinished
+
+---
+
+## DELIVERABLES
+
+In your response and implementation, provide:
+
+1. short audit summary
+2. proposed design direction
+3. list of design tokens introduced
+4. component system changes
+5. website redesign changes
+6. rewards app redesign changes
+7. 3D implementation summary
+8. actual code changes
+9. final polish pass for responsiveness and consistency
+
+---
+
+## SUCCESS CRITERIA
+
+The final result should make me think:
+
+* “This looks like a real premium brand.”
+* “This no longer looks like AI slop.”
+* “This feels like the same Pierogies Factory, just dramatically upgraded.”
+* “The rewards app actually feels legit now.”
+* “The 3D pierogi makes the site memorable without hurting usability.”
+
+---
+
+## FINAL INSTRUCTION
+
+Do not give me a shallow mockup or surface-level restyle.
+
+I want a serious visual upgrade with real design discipline.
+
+Preserve the brand.
+Preserve the logic.
+Upgrade the quality.
+Make the website a 3D pierogie paradise.
+Make the app feel polished, premium, and real.
+
+Preserve the brand.
+Preserve the logic.
+Upgrade the quality.
+Make the website a 3D pierogie paradise.
+Make the app feel polished, premium, and real.
