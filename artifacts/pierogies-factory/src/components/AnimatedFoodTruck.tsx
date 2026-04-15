@@ -31,7 +31,7 @@ export default function AnimatedFoodTruck() {
       <svg
         viewBox="0 0 300 175"
         xmlns="http://www.w3.org/2000/svg"
-        style={{ width: "100%", height: "auto", overflow: "visible" }}
+        style={{ width: "100%", height: "auto", overflow: "visible", pointerEvents: "none" }}
         aria-label="Animated Pierogies Factory food truck"
       >
         <defs>
