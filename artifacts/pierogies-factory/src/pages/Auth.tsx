@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
-import logoSrc from "@assets/Pierogies_Logo_1776221793914.JPG";
+import AnimatedFoodTruck from "@/components/AnimatedFoodTruck";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -80,16 +80,13 @@ export default function Auth() {
     <div className="min-h-screen flex flex-col" style={{ background: "#F7F1E8" }}>
       {/* Brand header */}
       <div
-        className="flex flex-col items-center justify-end px-6 pt-10 pb-10"
+        className="flex flex-col items-center justify-end px-6 pt-8 pb-6"
         style={{ background: "#8B2C2C", borderBottom: "3px solid #C89B3C" }}
       >
-        <img
-          src={logoSrc}
-          alt="Pierogies Factory"
-          className="h-28 w-auto object-contain"
-          style={{ filter: "drop-shadow(0 4px 12px rgba(0,0,0,0.4))" }}
-        />
-        <p className="text-xs uppercase tracking-[0.22em] font-medium mt-3" style={{ color: "rgba(255,255,255,0.65)" }}>
+        <div style={{ width: "100%", maxWidth: 300 }}>
+          <AnimatedFoodTruck />
+        </div>
+        <p className="text-xs uppercase tracking-[0.22em] font-medium mt-2" style={{ color: "rgba(255,255,255,0.65)" }}>
           Denver, Colorado
         </p>
       </div>
