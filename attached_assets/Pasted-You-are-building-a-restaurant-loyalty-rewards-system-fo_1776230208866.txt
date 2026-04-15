@@ -1,0 +1,162 @@
+You are building a restaurant loyalty rewards system for Pierogies Factory.
+
+This system MUST follow strict mathematical constraints. Do NOT deviate.
+
+---
+
+CORE RULES:
+
+1. Customers earn:
+
+* 10 points per $1 spent
+
+2. Rewards must return between:
+
+* 10% and 15% of customer spend
+
+3. Target redemption calibration:
+
+* Use ~12.5% as the standard
+
+4. Mathematical formula:
+
+* Points required = Menu Price × 80
+
+This formula is REQUIRED to maintain proper reward margins.
+
+---
+
+MENU REWARD STRUCTURE:
+
+Pierogies:
+
+* 6 Pierogies → 800 pts
+* 10 Pierogies → 1,000 pts
+* 6 Plant-Based → 800 pts
+* 10 Plant-Based → 1,000 pts
+
+Entrees:
+
+* Schnitzel w/ 5 Pierogies → 1,150 pts
+* Golabki w/ 5 Pierogies → 1,050 pts
+* Kielbasa w/ 5 Pierogies → 1,050 pts
+* Goulash w/ 5 Pierogies → 1,150 pts
+* Polish Platter → 2,300 pts
+* Gluten-Free Plate → 1,050 pts
+* Kielbasa Hot Dog → 800 pts
+* Zapiekanka → 720 pts
+
+Sides:
+
+* Golabki → 480 pts
+* Kielbasa → 440 pts
+* Sauerkraut Salad → 400 pts
+* Cucumber Salad → 400 pts
+
+Soups:
+
+* Rosol → 520 pts
+* Red Borscht → 520 pts
+
+Dessert:
+
+* Sweet Cheese Pierogies → 600 pts
+
+Kids:
+
+* Kids Meal → 560 pts
+
+Extras:
+
+* Extra Topping → 120 pts
+* Extra Bacon → 200 pts
+
+---
+
+SYSTEM BEHAVIOR:
+
+* Points must always scale linearly with spend
+* Rewards must NEVER exceed 15% return
+* Rewards must NEVER drop below 10% return
+* Redemption must feel achievable but not instant
+* Prioritize high perceived value (entrees > sides)
+
+---
+
+DO NOT:
+
+* Introduce dollar values into the UI
+* Change point values
+* Approximate numbers
+* Break the formula
+* Introduce percentage drift
+
+---
+
+The system must remain mathematically consistent across all items.
+
+---
+
+You are building a restaurant loyalty rewards system for Pierogies Factory.
+
+This system MUST follow strict mathematical constraints. Do NOT deviate.
+
+CORE RULES:
+
+Customers earn 10 points per $1 spent.
+
+Rewards must return between 10% and 15% of customer spend.
+
+Target redemption calibration is approximately 12.5%.
+
+Use the formula:
+Points required = Menu Price × 80
+
+Do not deviate from this formula.
+
+MENU REWARD STRUCTURE:
+
+6 Pierogies → 800 pts
+10 Pierogies → 1,000 pts
+6 Plant-Based → 800 pts
+10 Plant-Based → 1,000 pts
+
+Schnitzel w/ 5 Pierogies → 1,150 pts
+Golabki w/ 5 Pierogies → 1,050 pts
+Kielbasa w/ 5 Pierogies → 1,050 pts
+Goulash w/ 5 Pierogies → 1,150 pts
+Polish Platter → 2,300 pts
+Gluten-Free Plate → 1,050 pts
+Kielbasa Hot Dog → 800 pts
+Zapiekanka → 720 pts
+
+Golabki → 480 pts
+Kielbasa → 440 pts
+Sauerkraut Salad → 400 pts
+Cucumber Salad → 400 pts
+
+Rosol → 520 pts
+Red Borscht → 520 pts
+
+Sweet Cheese Pierogies → 600 pts
+
+Kids Meal → 560 pts
+
+Extra Topping → 120 pts
+Extra Bacon → 200 pts
+
+SYSTEM BEHAVIOR:
+
+Points must scale linearly with spend.
+
+Rewards must stay within 10% to 15% return.
+
+Do not introduce dollar values.
+
+Do not change point values.
+
+Do not approximate numbers.
+
+Do not break the formula.
+
+The system must remain mathematically consistent across all items.
