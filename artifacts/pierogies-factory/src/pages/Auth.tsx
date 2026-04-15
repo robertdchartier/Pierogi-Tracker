@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
-import AnimatedFoodTruck from "@/components/AnimatedFoodTruck";
+import logoSrc from "@assets/Pierogies_Logo_1776221793914.JPG";
 
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
@@ -41,150 +41,83 @@ export default function Auth() {
   });
 
   const onLogin = (data: z.infer<typeof loginSchema>) => {
-    loginMutation.mutate(
-      { data },
-      {
-        onSuccess: () => {
-          window.location.href = "/";
-        },
-        onError: (err: any) =>
-          toast({
-            title: "Login failed",
-            description: err?.data?.error || "Invalid email or password",
-            variant: "destructive",
-          }),
-      }
-    );
+    loginMutation.mutate({ data }, {
+      onSuccess: () => { window.location.href = "/"; },
+      onError: (err: any) => toast({
+        title: "Login failed",
+        description: err?.data?.error || "Invalid email or password",
+        variant: "destructive",
+      }),
+    });
   };
 
   const onSignup = (data: z.infer<typeof signupSchema>) => {
-    registerMutation.mutate(
-      { data },
-      {
-        onSuccess: () => {
-          window.location.href = "/";
-        },
-        onError: (err: any) =>
-          toast({
-            title: "Sign up failed",
-            description: err?.data?.error || "Could not create account",
-            variant: "destructive",
-          }),
-      }
-    );
+    registerMutation.mutate({ data }, {
+      onSuccess: () => { window.location.href = "/"; },
+      onError: (err: any) => toast({
+        title: "Sign up failed",
+        description: err?.data?.error || "Could not create account",
+        variant: "destructive",
+      }),
+    });
   };
 
   const isPending = loginMutation.isPending || registerMutation.isPending;
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ background: "#F7F1E8" }}>
-      {/* Brand header */}
-      <div
-        className="flex flex-col items-center justify-end px-6 pt-8 pb-6"
-        style={{ background: "#8B2C2C", borderBottom: "3px solid #C89B3C", pointerEvents: "none", position: "relative", zIndex: 0 }}
-      >
-        <div style={{ width: "100%", maxWidth: 300, pointerEvents: "none" }}>
-          <AnimatedFoodTruck />
+    <div className="min-h-screen flex flex-col items-center justify-center px-5 py-10" style={{ background: "#F7F1E8" }}>
+      <div className="w-full max-w-sm">
+        <div className="flex flex-col items-center mb-8">
+          <img src={logoSrc} alt="Pierogies Factory" className="h-20 w-20 object-contain mb-3" />
+          <h1 className="text-2xl font-bold" style={{ fontFamily: "'Playfair Display', serif", color: "#8B2C2C" }}>
+            Pierogies Factory
+          </h1>
+          <p className="text-xs uppercase tracking-widest mt-1" style={{ color: "#6B6B6B" }}>Denver, Colorado</p>
         </div>
-        <p className="text-xs uppercase tracking-[0.22em] font-medium mt-2" style={{ color: "rgba(255,255,255,0.65)" }}>
-          Denver, Colorado
-        </p>
-      </div>
 
-      {/* Form card */}
-      <div className="flex-1 px-5 -mt-5 relative z-20">
-        <div
-          className="rounded-t-2xl shadow-xl pt-7 pb-10 px-6 min-h-full"
-          style={{ background: "#FFFFFF", boxShadow: "0 -4px 24px rgba(0,0,0,0.10)", pointerEvents: "auto" }}
-        >
-          <h2
-            className="text-xl font-bold text-center mb-1"
-            style={{ fontFamily: "'Playfair Display', serif", color: "#1F1F1F" }}
-          >
-            {isSignup ? "Join Our Loyalty Club" : "Welcome Back"}
+        <div className="rounded-2xl shadow-md px-6 py-8" style={{ background: "#FFFFFF" }}>
+          <h2 className="text-lg font-bold mb-1" style={{ fontFamily: "'Playfair Display', serif", color: "#1F1F1F" }}>
+            {isSignup ? "Create Account" : "Sign In"}
           </h2>
-          <p className="text-sm text-center mb-7" style={{ color: "#6B6B6B" }}>
-            {isSignup
-              ? "Sign up to earn points and get exclusive rewards"
-              : "Sign in to your account"}
+          <p className="text-sm mb-6" style={{ color: "#6B6B6B" }}>
+            {isSignup ? "Join the loyalty club and earn rewards" : "Welcome back — sign in to your account"}
           </p>
 
           {isSignup ? (
             <Form {...signupForm}>
               <form onSubmit={signupForm.handleSubmit(onSignup)} className="space-y-4">
-                <FormField
-                  control={signupForm.control}
-                  name="displayName"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="font-semibold text-xs uppercase tracking-wider" style={{ color: "#1F1F1F" }}>
-                        Full Name
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          type="text"
-                          placeholder="Jan Kowalski"
-                          autoComplete="name"
-                          data-testid="input-display-name"
-                          style={{ background: "#F4ECE2", border: "1px solid #E2E2E2", color: "#1F1F1F" }}
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={signupForm.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="font-semibold text-xs uppercase tracking-wider" style={{ color: "#1F1F1F" }}>
-                        Email Address
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          type="email"
-                          autoComplete="email"
-                          placeholder="jan@example.com"
-                          data-testid="input-email-signup"
-                          style={{ background: "#F4ECE2", border: "1px solid #E2E2E2", color: "#1F1F1F" }}
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={signupForm.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="font-semibold text-xs uppercase tracking-wider" style={{ color: "#1F1F1F" }}>
-                        Password
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          type="password"
-                          autoComplete="new-password"
-                          placeholder="At least 6 characters"
-                          data-testid="input-password-signup"
-                          style={{ background: "#F4ECE2", border: "1px solid #E2E2E2", color: "#1F1F1F" }}
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <Button
-                  type="submit"
-                  className="w-full mt-5 h-12 text-sm font-bold uppercase tracking-wider rounded-lg"
-                  style={{ background: "#8B2C2C", color: "#FFFFFF" }}
-                  disabled={isPending}
-                  data-testid="button-signup-submit"
-                >
+                <FormField control={signupForm.control} name="displayName" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel style={{ color: "#1F1F1F" }}>Full Name</FormLabel>
+                    <FormControl>
+                      <Input type="text" placeholder="Jan Kowalski" autoComplete="name" data-testid="input-display-name"
+                        style={{ background: "#F4ECE2", border: "1px solid #E2E2E2" }} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <FormField control={signupForm.control} name="email" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel style={{ color: "#1F1F1F" }}>Email</FormLabel>
+                    <FormControl>
+                      <Input type="email" placeholder="jan@example.com" autoComplete="email" data-testid="input-email-signup"
+                        style={{ background: "#F4ECE2", border: "1px solid #E2E2E2" }} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <FormField control={signupForm.control} name="password" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel style={{ color: "#1F1F1F" }}>Password</FormLabel>
+                    <FormControl>
+                      <Input type="password" placeholder="At least 6 characters" autoComplete="new-password" data-testid="input-password-signup"
+                        style={{ background: "#F4ECE2", border: "1px solid #E2E2E2" }} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <Button type="submit" className="w-full h-11 font-bold rounded-lg mt-2"
+                  style={{ background: "#8B2C2C", color: "#FFFFFF" }} disabled={isPending} data-testid="button-signup-submit">
                   {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Create Account
                 </Button>
@@ -193,56 +126,28 @@ export default function Auth() {
           ) : (
             <Form {...loginForm}>
               <form onSubmit={loginForm.handleSubmit(onLogin)} className="space-y-4">
-                <FormField
-                  control={loginForm.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="font-semibold text-xs uppercase tracking-wider" style={{ color: "#1F1F1F" }}>
-                        Email Address
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          type="email"
-                          autoComplete="email"
-                          placeholder="jan@example.com"
-                          data-testid="input-email-login"
-                          style={{ background: "#F4ECE2", border: "1px solid #E2E2E2", color: "#1F1F1F" }}
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={loginForm.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="font-semibold text-xs uppercase tracking-wider" style={{ color: "#1F1F1F" }}>
-                        Password
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          type="password"
-                          autoComplete="current-password"
-                          data-testid="input-password-login"
-                          style={{ background: "#F4ECE2", border: "1px solid #E2E2E2", color: "#1F1F1F" }}
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <Button
-                  type="submit"
-                  className="w-full mt-5 h-12 text-sm font-bold uppercase tracking-wider rounded-lg"
-                  style={{ background: "#8B2C2C", color: "#FFFFFF" }}
-                  disabled={isPending}
-                  data-testid="button-login-submit"
-                >
+                <FormField control={loginForm.control} name="email" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel style={{ color: "#1F1F1F" }}>Email</FormLabel>
+                    <FormControl>
+                      <Input type="email" placeholder="jan@example.com" autoComplete="email" data-testid="input-email-login"
+                        style={{ background: "#F4ECE2", border: "1px solid #E2E2E2" }} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <FormField control={loginForm.control} name="password" render={({ field }) => (
+                  <FormItem>
+                    <FormLabel style={{ color: "#1F1F1F" }}>Password</FormLabel>
+                    <FormControl>
+                      <Input type="password" autoComplete="current-password" data-testid="input-password-login"
+                        style={{ background: "#F4ECE2", border: "1px solid #E2E2E2" }} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )} />
+                <Button type="submit" className="w-full h-11 font-bold rounded-lg mt-2"
+                  style={{ background: "#8B2C2C", color: "#FFFFFF" }} disabled={isPending} data-testid="button-login-submit">
                   {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                   Sign In
                 </Button>
@@ -250,28 +155,13 @@ export default function Auth() {
             </Form>
           )}
 
-          <div className="mt-8 text-center">
-            <div className="relative mb-6">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t" style={{ borderColor: "#E2E2E2" }} />
-              </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-white px-3 tracking-wider" style={{ color: "#6B6B6B" }}>or</span>
-              </div>
-            </div>
-            <p className="text-sm" style={{ color: "#6B6B6B" }}>
-              {isSignup ? "Already have an account? " : "New to Pierogies Factory? "}
-              <button
-                type="button"
-                className="font-bold underline-offset-4 hover:underline"
-                style={{ color: "#8B2C2C" }}
-                onClick={() => setLocation(isSignup ? "/login" : "/signup")}
-                data-testid="link-auth-toggle"
-              >
-                {isSignup ? "Sign in" : "Join the loyalty club"}
-              </button>
-            </p>
-          </div>
+          <p className="text-sm text-center mt-6" style={{ color: "#6B6B6B" }}>
+            {isSignup ? "Already have an account? " : "New here? "}
+            <button type="button" className="font-bold hover:underline" style={{ color: "#8B2C2C" }}
+              onClick={() => setLocation(isSignup ? "/login" : "/signup")} data-testid="link-auth-toggle">
+              {isSignup ? "Sign in" : "Join the loyalty club"}
+            </button>
+          </p>
         </div>
       </div>
     </div>
