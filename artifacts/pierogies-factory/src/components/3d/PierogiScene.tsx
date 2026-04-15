@@ -89,10 +89,7 @@ function PierogiFallback({ className = "" }: { className?: string }) {
         aria-hidden
       >
         <defs>
-          {/* ── DOUGH BODY GRADIENT
-              Real pierogies = pale cream/beige cooked pasta dough,
-              NOT golden yellow. Light ivory at the highlight,
-              warm beige in the mid-tones, shadowed dough at edges. ── */}
+          {/* Dough body — pale cream/beige radial gradient */}
           <radialGradient id="pg-body" cx="38%" cy="22%" r="76%">
             <stop offset="0%"   stopColor="#F5EDD5" />
             <stop offset="28%"  stopColor="#E4D2AA" />
@@ -100,13 +97,12 @@ function PierogiFallback({ className = "" }: { className?: string }) {
             <stop offset="100%" stopColor="#A89870" />
           </radialGradient>
 
-          {/* Clip mask — pan-fry patches must stay inside the body shape */}
+          {/* Clip pan-fry patches to body outline */}
           <clipPath id="pg-clip">
             <path d="M 26 146 A 134 80 0 0 1 294 146 Z" />
           </clipPath>
         </defs>
 
-        {/* ── ANIMATION: pure vertical bob, no rotation, no scale ── */}
         <style>{`
           @keyframes pgBob {
             0%, 100% { transform: translateY(0px);  }
@@ -115,104 +111,61 @@ function PierogiFallback({ className = "" }: { className?: string }) {
           .pg-bob { animation: pgBob 2.8s ease-in-out infinite; }
         `}</style>
 
-        {/* ── STATIC SHADOW — does NOT move with the body ── */}
+        {/* Static shadow */}
         <ellipse cx="160" cy="200" rx="114" ry="12"
           fill="rgba(0,0,0,0.20)" />
 
-        {/* ── FLOATING PIEROGI ── */}
         <g className="pg-bob">
 
-          {/* Depth/thickness edge — warm dough-brown, not near-black */}
+          {/* Thickness edge */}
           <path d="M 20 152 A 140 86 0 0 1 300 152 Z"
             fill="#9E8B6A" />
 
-          {/* Main dough body face */}
+          {/* Body face */}
           <path d="M 26 146 A 134 80 0 0 1 294 146 Z"
             fill="url(#pg-body)" />
 
-          {/* ── PAN-FRY PATCHES
-              Clipped to body shape. Real pierogies get irregular
-              golden-brown spots where they touch the hot griddle. ── */}
+          {/* Pan-fry patches */}
           <g clipPath="url(#pg-clip)">
-            {/* Large center-left patch — main contact area */}
             <ellipse cx="122" cy="116" rx="66" ry="32"
               fill="#C09040" fillOpacity="0.50"
               transform="rotate(-14, 122, 116)" />
-            {/* Medium right patch */}
             <ellipse cx="218" cy="124" rx="40" ry="20"
               fill="#B07A28" fillOpacity="0.40"
               transform="rotate(9, 218, 124)" />
-            {/* Small upper-left accent */}
             <ellipse cx="86" cy="92" rx="26" ry="13"
               fill="#C8A040" fillOpacity="0.30"
               transform="rotate(-20, 86, 92)" />
-            {/* Tiny highlight on large patch — slightly lighter center */}
             <ellipse cx="112" cy="108" rx="28" ry="14"
               fill="#D4AE58" fillOpacity="0.25"
               transform="rotate(-14, 112, 108)" />
           </g>
 
-          {/* ── CRIMP SEAM — dough-toned rope folds along curved edge ──
-              Real crimp = same pale dough as body, with subtle shadow
-              between each pressed fold. NOT dark amber. ── */}
-
-          {/* Layer 1 — shadow between folds (dough shadow tone) */}
+          {/* Crimp seam — dough-toned layered dashes */}
           <path d="M 26 146 A 134 80 0 0 1 294 146"
-            fill="none"
-            stroke="#7A6A4C"
-            strokeWidth="26"
-            strokeLinecap="butt"
-            strokeDasharray="24 8"
-          />
-
-          {/* Layer 2 — body of each crimp fold (mid dough beige) */}
+            fill="none" stroke="#7A6A4C" strokeWidth="26"
+            strokeLinecap="butt" strokeDasharray="24 8" />
           <path d="M 26 146 A 134 80 0 0 1 294 146"
-            fill="none"
-            stroke="#C4B080"
-            strokeWidth="18"
-            strokeLinecap="round"
-            strokeDasharray="22 10"
-            strokeDashoffset="1"
-          />
-
-          {/* Layer 3 — highlight ridge on top of each fold (pale ivory) */}
+            fill="none" stroke="#C4B080" strokeWidth="18"
+            strokeLinecap="round" strokeDasharray="22 10" strokeDashoffset="1" />
           <path d="M 26 146 A 134 80 0 0 1 294 146"
-            fill="none"
-            stroke="#E8E0C4"
-            strokeWidth="9"
-            strokeLinecap="round"
-            strokeDasharray="18 14"
-            strokeDashoffset="3"
-          />
-
-          {/* Layer 4 — specular sheen along crimp top (near-white) */}
+            fill="none" stroke="#E8E0C4" strokeWidth="9"
+            strokeLinecap="round" strokeDasharray="18 14" strokeDashoffset="3" />
           <path d="M 26 146 A 134 80 0 0 1 294 146"
-            fill="none"
-            stroke="rgba(255,252,242,0.55)"
-            strokeWidth="4"
-            strokeLinecap="round"
-            strokeDasharray="14 18"
-            strokeDashoffset="5"
-          />
+            fill="none" stroke="rgba(255,252,242,0.55)" strokeWidth="4"
+            strokeLinecap="round" strokeDasharray="14 18" strokeDashoffset="5" />
 
-          {/* Flat bottom seam shadow */}
+          {/* Bottom seam */}
           <line x1="26" y1="146" x2="294" y2="146"
-            stroke="#786850"
-            strokeWidth="3"
-            strokeLinecap="round" />
+            stroke="#786850" strokeWidth="3" strokeLinecap="round" />
 
-          {/* ── SURFACE HIGHLIGHTS
-              Dough surface has slight sheen from cooking oil/butter.
-              Softer and less bright than a pastry highlight. ── */}
+          {/* Surface highlights */}
           <ellipse cx="116" cy="90" rx="58" ry="29"
-            fill="white" opacity="0.10"
-            transform="rotate(-14, 116, 90)" />
+            fill="white" opacity="0.10" transform="rotate(-14, 116, 90)" />
           <ellipse cx="96" cy="79" rx="23" ry="12"
-            fill="white" opacity="0.18"
-            transform="rotate(-14, 96, 79)" />
+            fill="white" opacity="0.18" transform="rotate(-14, 96, 79)" />
           <ellipse cx="82" cy="72" rx="7" ry="4"
-            fill="white" opacity="0.38"
-            transform="rotate(-14, 82, 72)" />
+            fill="white" opacity="0.38" transform="rotate(-14, 82, 72)" />
         </g>
       </svg>
     </div>
