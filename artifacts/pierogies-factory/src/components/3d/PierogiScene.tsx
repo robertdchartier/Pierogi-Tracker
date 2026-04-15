@@ -1,4 +1,4 @@
-import logoSrc from "@assets/Pierogies_Logo_1776221793914.JPG";
+import logoSrc from "@assets/Pierogies_Logo_1776229852425.avif";
 
 export function PierogiScene({ className = "" }: { className?: string }) {
   return (
@@ -29,6 +29,8 @@ export function PierogiScene({ className = "" }: { className?: string }) {
           border: "6px solid #C89B3C",
           boxShadow: "0 6px 28px rgba(0,0,0,0.38), 0 0 0 2px rgba(200,155,60,0.28)",
         }}>
+
+          {/* Front face */}
           <div style={{
             position: "absolute",
             inset: 0,
@@ -44,21 +46,25 @@ export function PierogiScene({ className = "" }: { className?: string }) {
             <img src={logoSrc} alt="" style={{ width: "92%", height: "92%", objectFit: "contain" }} />
           </div>
 
+          {/* Back face — logo mirrored horizontally */}
           <div style={{
             position: "absolute",
             inset: 0,
             borderRadius: "50%",
-            background: "radial-gradient(circle at 38% 32%, #A33636 0%, #8B2C2C 100%)",
+            overflow: "hidden",
             backfaceVisibility: "hidden",
             WebkitBackfaceVisibility: "hidden",
+            background: "#F7F1E8",
             transform: "rotateY(180deg)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
           }}>
-            <svg width="76" height="76" viewBox="0 0 80 80" aria-hidden>
-              <text x="40" y="58" textAnchor="middle" fontSize="54" fill="#C89B3C">★</text>
-            </svg>
+            <img
+              src={logoSrc}
+              alt=""
+              style={{ width: "92%", height: "92%", objectFit: "contain", transform: "scaleX(-1)" }}
+            />
           </div>
         </div>
       </div>
