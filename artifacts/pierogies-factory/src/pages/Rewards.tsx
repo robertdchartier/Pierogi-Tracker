@@ -6,7 +6,7 @@ import {
   useListTransactions,
   useRedeemReward,
 } from "@workspace/api-client-react";
-import type { MysteryRewardInfo } from "@workspace/api-client-react";
+import type { MysteryRewardInfo, RewardItem } from "@workspace/api-client-react";
 import { LoyaltyCard } from "@/components/ui/LoyaltyCard";
 import { RewardCard } from "@/components/ui/RewardCard";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -20,15 +20,15 @@ import {
   Zap,
   Sparkles,
   X,
-  Clock,
-  ChevronRight,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 type Tab = "redeem" | "history";
 
 const BOOST_DISMISSED_KEY = "pf_boost_dismissed";
+const SCRATCH_TILES = 18;
+const SCRATCH_THRESHOLD = 11; // ~60%
 
 function getMysteryIcon(rewardType: string) {
   if (rewardType === "boost_48h") return <Zap size={24} style={{ color: "#C89B3C" }} />;
@@ -37,9 +37,181 @@ function getMysteryIcon(rewardType: string) {
 }
 
 function getMysteryLabel(rewardType: string): string {
-  if (rewardType === "boost_48h") return "48-Hour Boost";
+  if (rewardType === "boost_48h") return "48-Hour 1.5× Boost";
   if (rewardType === "free_topping") return "Free Topping";
   return "Free Side";
+}
+
+function sortCatalogByPriceBucket(items: RewardItem[]): RewardItem[] {
+  if (items.length < 2) return [...items];
+  const pts = items.map((r) => r.pointsRequired);
+  const minPts = Math.min(...pts);
+  const maxPts = Math.max(...pts);
+  const range = maxPts - minPts;
+
+  const bucket = (p: number): number => {
+    if (range === 0) return 0;
+    const rel = (p - minPts) / range;
+    if (rel <= 0.33) return 2;
+    if (rel <= 0.67) return 0;
+    return 1;
+  };
+
+  return [...items].sort((a, b) => {
+    const diff = bucket(a.pointsRequired) - bucket(b.pointsRequired);
+    if (diff !== 0) return diff;
+    return a.pointsRequired - b.pointsRequired;
+  });
+}
+
+interface ScratchTileProps {
+  scratched: boolean;
+  onScratch: () => void;
+}
+
+function ScratchTile({ scratched, onScratch }: ScratchTileProps) {
+  return (
+    <button
+      onPointerEnter={onScratch}
+      onClick={onScratch}
+      className="aspect-square rounded transition-all duration-200 cursor-pointer"
+      style={{
+        background: scratched
+          ? "transparent"
+          : "linear-gradient(145deg, #C89B3C 0%, #A07830 50%, #C89B3C 100%)",
+        border: scratched ? "none" : "1px solid rgba(255,255,255,0.25)",
+        opacity: scratched ? 0 : 1,
+        transform: scratched ? "scale(0.8)" : "scale(1)",
+        minWidth: 0,
+        boxShadow: scratched ? "none" : "inset 0 1px 0 rgba(255,255,255,0.3)",
+      }}
+    />
+  );
+}
+
+interface MysteryRevealModalProps {
+  mystery: MysteryRewardInfo;
+  onClose: () => void;
+}
+
+function MysteryRevealModal({ mystery, onClose }: MysteryRevealModalProps) {
+  const [scratchedTiles, setScratchedTiles] = useState<Set<number>>(new Set());
+  const [fullyRevealed, setFullyRevealed] = useState(false);
+
+  const scratchTile = useCallback(
+    (idx: number) => {
+      if (fullyRevealed) return;
+      setScratchedTiles((prev) => {
+        if (prev.has(idx)) return prev;
+        const next = new Set(prev);
+        next.add(idx);
+        if (next.size >= SCRATCH_THRESHOLD) {
+          setTimeout(() => setFullyRevealed(true), 250);
+        }
+        return next;
+      });
+    },
+    [fullyRevealed],
+  );
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-5"
+      style={{ background: "rgba(0,0,0,0.78)" }}
+    >
+      <motion.div
+        initial={{ scale: 0.88, y: 18 }}
+        animate={{ scale: 1, y: 0 }}
+        exit={{ scale: 0.88, y: 18 }}
+        className="w-full max-w-xs rounded-2xl overflow-hidden"
+        style={{
+          background: "linear-gradient(145deg, #2A1A10, #1A1208)",
+          boxShadow: "0 0 0 1.5px #C89B3C, 0 24px 48px rgba(0,0,0,0.55)",
+        }}
+      >
+        <div
+          className="h-1"
+          style={{ background: "linear-gradient(90deg, #C89B3C, #F0C040, #C89B3C)" }}
+        />
+
+        <div className="p-6 flex flex-col items-center text-center gap-4">
+          <p
+            className="text-[9px] uppercase tracking-[0.28em] font-semibold"
+            style={{ color: "rgba(200,155,60,0.55)" }}
+          >
+            Mystery Reward Unlocked
+          </p>
+
+          {/* Reward content — always rendered, scratch tiles overlay it */}
+          <div className="relative w-full">
+            {/* Revealed content underneath */}
+            <motion.div
+              animate={{ opacity: fullyRevealed ? 1 : 0.15 }}
+              className="flex flex-col items-center gap-2 py-2"
+            >
+              <div
+                className="w-16 h-16 rounded-full flex items-center justify-center"
+                style={{ background: "rgba(200,155,60,0.18)", border: "2px solid #C89B3C" }}
+              >
+                {getMysteryIcon(mystery.rewardType)}
+              </div>
+              <p
+                className="text-base font-bold uppercase tracking-wider"
+                style={{ fontFamily: "'Playfair Display', serif", color: "#C89B3C" }}
+              >
+                {getMysteryLabel(mystery.rewardType)}
+              </p>
+              <p className="text-xs leading-relaxed" style={{ color: "rgba(255,255,255,0.75)" }}>
+                {mystery.rewardValue}
+              </p>
+            </motion.div>
+
+            {/* Scratch tile grid overlay */}
+            <AnimatePresence>
+              {!fullyRevealed && (
+                <motion.div
+                  initial={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="absolute inset-0 grid gap-0.5 py-2"
+                  style={{ gridTemplateColumns: `repeat(6, 1fr)` }}
+                  onPointerLeave={() => {}} /* keep pointer events active */
+                >
+                  {Array.from({ length: SCRATCH_TILES }).map((_, i) => (
+                    <ScratchTile
+                      key={i}
+                      scratched={scratchedTiles.has(i)}
+                      onScratch={() => scratchTile(i)}
+                    />
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {!fullyRevealed && (
+            <p className="text-[11px]" style={{ color: "rgba(200,155,60,0.55)" }}>
+              Scratch to reveal your reward ✦
+            </p>
+          )}
+
+          {fullyRevealed && (
+            <motion.button
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              onClick={onClose}
+              className="w-full py-3 rounded-lg font-semibold uppercase tracking-wider text-sm"
+              style={{ background: "rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.7)" }}
+            >
+              Claim & Continue
+            </motion.button>
+          )}
+        </div>
+      </motion.div>
+    </motion.div>
+  );
 }
 
 export default function Rewards() {
@@ -54,7 +226,6 @@ export default function Rewards() {
   });
   const [redeemingId, setRedeemingId] = useState<number | null>(null);
   const [mysteryToReveal, setMysteryToReveal] = useState<MysteryRewardInfo | null>(null);
-  const [mysteryRevealed, setMysteryRevealed] = useState(false);
 
   const { data: user, isLoading: userLoading } = useGetMe();
   const { data: balance, isLoading: balanceLoading } = useGetRewardsBalance();
@@ -66,15 +237,12 @@ export default function Rewards() {
   const isLoading = userLoading || balanceLoading || statusLoading;
   const userPoints = balance?.pointsBalance ?? 0;
 
-  useEffect(() => {
+  const dismissBoost = () => {
+    setBoostDismissed(true);
     try {
-      if (boostDismissed) {
-        localStorage.setItem(BOOST_DISMISSED_KEY, "1");
-      } else {
-        localStorage.removeItem(BOOST_DISMISSED_KEY);
-      }
+      localStorage.setItem(BOOST_DISMISSED_KEY, "1");
     } catch {}
-  }, [boostDismissed]);
+  };
 
   const handleRedeem = async (rewardId: number) => {
     setRedeemingId(rewardId);
@@ -82,7 +250,6 @@ export default function Rewards() {
       const result = await redeemMutation.mutateAsync({ data: { rewardId } });
       if (result.mysteryReward) {
         setMysteryToReveal(result.mysteryReward);
-        setMysteryRevealed(false);
       }
       queryClient.invalidateQueries({ queryKey: ["/api/rewards/balance"] });
       queryClient.invalidateQueries({ queryKey: ["/api/rewards/status"] });
@@ -94,22 +261,7 @@ export default function Rewards() {
     }
   };
 
-  const sortedCatalog = catalog
-    ? [...catalog].sort((a, b) => {
-        const deficitA = a.pointsRequired - userPoints;
-        const deficitB = b.pointsRequired - userPoints;
-        const keyOf = (deficit: number, pointsRequired: number) => {
-          if (deficit <= 0) return 1;
-          const pct = deficit / pointsRequired;
-          if (pct <= 0.5) return 0;
-          return 2;
-        };
-        const ka = keyOf(deficitA, a.pointsRequired);
-        const kb = keyOf(deficitB, b.pointsRequired);
-        if (ka !== kb) return ka - kb;
-        return a.pointsRequired - b.pointsRequired;
-      })
-    : [];
+  const sortedCatalog = catalog ? sortCatalogByPriceBucket(catalog) : [];
 
   const tier = status?.tier ?? "bronze";
   const tierLabel = status?.tierLabel ?? "Bronze Member";
@@ -124,131 +276,32 @@ export default function Rewards() {
     : null;
   const boostIsUrgent = boostHoursLeft !== null && boostHoursLeft <= 2;
 
-  const hasStreak = (status?.currentStreak ?? 0) >= 2;
+  const visitCount = status?.currentStreak ?? 0;
   const hoursUntilReset = status?.hoursUntilReset ?? 0;
-  const streakWarning = hasStreak && hoursUntilReset <= 24;
+  const streakWarning = visitCount >= 1 && hoursUntilReset <= 24;
 
   return (
     <div className="pb-10" style={{ background: "#F7F1E8" }}>
-      {/* ── Mystery Reveal Modal ── */}
+      {/* ── Mystery Scratch Reveal Modal ── */}
       <AnimatePresence>
         {mysteryToReveal && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-5"
-            style={{ background: "rgba(0,0,0,0.72)" }}
-            onClick={() => {
-              if (mysteryRevealed) {
-                setMysteryToReveal(null);
-                setMysteryRevealed(false);
-              }
-            }}
-          >
-            <motion.div
-              initial={{ scale: 0.85, y: 20 }}
-              animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.85, y: 20 }}
-              className="w-full max-w-xs rounded-2xl overflow-hidden relative"
-              style={{
-                background: "linear-gradient(145deg, #2A1A10, #1A1208)",
-                boxShadow: "0 0 0 1.5px #C89B3C, 0 24px 48px rgba(0,0,0,0.5)",
-              }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="h-1" style={{ background: "linear-gradient(90deg, #C89B3C, #F0C040, #C89B3C)" }} />
-              <div className="p-7 flex flex-col items-center text-center gap-5">
-                <p
-                  className="text-[10px] uppercase tracking-[0.28em] font-semibold"
-                  style={{ color: "rgba(200,155,60,0.6)" }}
-                >
-                  Reward Unlocked
-                </p>
-                {!mysteryRevealed ? (
-                  <>
-                    <div
-                      className="w-20 h-20 rounded-full flex items-center justify-center"
-                      style={{
-                        background: "rgba(200,155,60,0.15)",
-                        border: "2px solid rgba(200,155,60,0.4)",
-                      }}
-                    >
-                      <span className="text-4xl">🎁</span>
-                    </div>
-                    <div>
-                      <p
-                        className="text-xl font-bold text-white leading-tight"
-                        style={{ fontFamily: "'Playfair Display', serif" }}
-                      >
-                        Mystery Reward!
-                      </p>
-                      <p className="text-sm mt-1" style={{ color: "rgba(255,255,255,0.5)" }}>
-                        You earned something special
-                      </p>
-                    </div>
-                    <button
-                      onClick={() => setMysteryRevealed(true)}
-                      className="w-full py-3.5 rounded-lg font-bold uppercase tracking-wider text-sm"
-                      style={{ background: "#C89B3C", color: "#1F1F1F" }}
-                    >
-                      ✦ Reveal Reward ✦
-                    </button>
-                  </>
-                ) : (
-                  <motion.div
-                    initial={{ scale: 0.8, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    className="flex flex-col items-center gap-4"
-                  >
-                    <div
-                      className="w-20 h-20 rounded-full flex items-center justify-center"
-                      style={{
-                        background: "rgba(200,155,60,0.18)",
-                        border: "2px solid #C89B3C",
-                      }}
-                    >
-                      {getMysteryIcon(mysteryToReveal.rewardType)}
-                    </div>
-                    <div>
-                      <p
-                        className="text-lg font-bold uppercase tracking-wider"
-                        style={{ fontFamily: "'Playfair Display', serif", color: "#C89B3C" }}
-                      >
-                        {getMysteryLabel(mysteryToReveal.rewardType)}
-                      </p>
-                      <p
-                        className="text-sm mt-2 leading-relaxed"
-                        style={{ color: "rgba(255,255,255,0.8)" }}
-                      >
-                        {mysteryToReveal.rewardValue}
-                      </p>
-                    </div>
-                    <button
-                      onClick={() => {
-                        setMysteryToReveal(null);
-                        setMysteryRevealed(false);
-                      }}
-                      className="w-full py-3 rounded-lg font-semibold uppercase tracking-wider text-sm mt-1"
-                      style={{ background: "rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.7)" }}
-                    >
-                      Claim & Continue
-                    </button>
-                  </motion.div>
-                )}
-              </div>
-            </motion.div>
-          </motion.div>
+          <MysteryRevealModal
+            mystery={mysteryToReveal}
+            onClose={() => setMysteryToReveal(null)}
+          />
         )}
       </AnimatePresence>
 
       {/* ── Header ── */}
-      <div
-        className="relative px-5 pt-10 pb-7"
-        style={{ background: "#8B2C2C" }}
-      >
-        <div className="absolute bottom-0 left-0 right-0 h-[3px]" style={{ background: "#C89B3C" }} />
-        <p className="text-[10px] uppercase tracking-[0.22em] font-medium mb-1" style={{ color: "rgba(255,255,255,0.45)" }}>
+      <div className="relative px-5 pt-10 pb-7" style={{ background: "#8B2C2C" }}>
+        <div
+          className="absolute bottom-0 left-0 right-0 h-[3px]"
+          style={{ background: "#C89B3C" }}
+        />
+        <p
+          className="text-[10px] uppercase tracking-[0.22em] font-medium mb-1"
+          style={{ color: "rgba(255,255,255,0.45)" }}
+        >
           My Account
         </p>
         <h1
@@ -282,8 +335,8 @@ export default function Rewards() {
             className="mb-4 rounded-lg px-4 py-3 flex items-center gap-3"
             style={{
               background: boostIsUrgent
-                ? "linear-gradient(90deg, rgba(139,44,44,0.12) 0%, rgba(200,155,60,0.08) 100%)"
-                : "linear-gradient(90deg, rgba(200,155,60,0.15) 0%, rgba(200,155,60,0.06) 100%)",
+                ? "linear-gradient(90deg, rgba(139,44,44,0.12), rgba(200,155,60,0.08))"
+                : "linear-gradient(90deg, rgba(200,155,60,0.15), rgba(200,155,60,0.06))",
               border: `1px solid ${boostIsUrgent ? "rgba(139,44,44,0.5)" : "rgba(200,155,60,0.4)"}`,
             }}
           >
@@ -296,18 +349,17 @@ export default function Rewards() {
                 className="text-sm font-bold leading-tight"
                 style={{ color: boostIsUrgent ? "#8B2C2C" : "#1F1F1F" }}
               >
-                {boostIsUrgent ? "⚠ Boost Expiring Soon!" : `${status.activeBoost.multiplier}× Point Boost Active!`}
+                {boostIsUrgent
+                  ? "⚠ Boost Expiring Soon!"
+                  : `${status.activeBoost.multiplier}× Point Boost Active!`}
               </p>
               <p className="text-[11px] mt-0.5" style={{ color: "#6B6B6B" }}>
                 {boostIsUrgent
-                  ? `Only ${boostHoursLeft}h left — visit now to use it!`
+                  ? `Only ${boostHoursLeft}h left — visit now!`
                   : `Expires in ${boostHoursLeft}h`}
               </p>
             </div>
-            <button
-              onClick={() => setBoostDismissed(true)}
-              className="opacity-40 hover:opacity-80 transition-opacity shrink-0"
-            >
+            <button onClick={dismissBoost} className="opacity-40 hover:opacity-80 transition-opacity shrink-0">
               <X size={14} style={{ color: "#1F1F1F" }} />
             </button>
           </div>
@@ -315,8 +367,8 @@ export default function Rewards() {
 
         {/* ── Streak + Progress Row ── */}
         <div className="mb-5 flex gap-3">
-          {/* Streak indicator */}
-          {hasStreak && status && (
+          {/* Streak indicator — always visible */}
+          {status && (
             <div
               className="rounded-lg p-3 flex flex-col items-center justify-center shrink-0"
               style={{
@@ -326,14 +378,17 @@ export default function Rewards() {
                 border: streakWarning ? "1px solid rgba(200,100,30,0.3)" : "none",
               }}
             >
-              <Flame size={20} style={{ color: streakWarning ? "#C84B2C" : "#E07830" }} />
+              <Flame
+                size={20}
+                style={{ color: visitCount === 0 ? "#BDBDBD" : streakWarning ? "#C84B2C" : "#E07830" }}
+              />
               <div
                 className="font-bold text-xl leading-tight mt-0.5"
-                style={{ fontFamily: "'Playfair Display', serif", color: "#1F1F1F" }}
+                style={{ fontFamily: "'Playfair Display', serif", color: visitCount === 0 ? "#BDBDBD" : "#1F1F1F" }}
               >
-                {status.currentStreak}×
+                {visitCount}×
               </div>
-              {status.streakMultiplier > 1 && (
+              {visitCount >= 2 && status.streakMultiplier > 1 && (
                 <div
                   className="mt-0.5 text-[9px] font-bold px-1.5 py-0.5 rounded"
                   style={{ background: "rgba(200,155,60,0.14)", color: "#C89B3C" }}
@@ -343,9 +398,13 @@ export default function Rewards() {
               )}
               <p
                 className="text-[8px] uppercase tracking-wider text-center leading-tight mt-1"
-                style={{ color: streakWarning ? "#C84B2C" : "#6B6B6B" }}
+                style={{ color: visitCount === 0 ? "#BDBDBD" : streakWarning ? "#C84B2C" : "#6B6B6B" }}
               >
-                {streakWarning ? `${hoursUntilReset}h left!` : "This Week"}
+                {visitCount === 0
+                  ? "No visits"
+                  : streakWarning
+                  ? `${hoursUntilReset}h left!`
+                  : "This Week"}
               </p>
             </div>
           )}
@@ -360,10 +419,16 @@ export default function Rewards() {
                 <>
                   <div className="flex justify-between items-start mb-2 gap-2">
                     <div className="min-w-0">
-                      <span className="text-xs font-semibold uppercase tracking-wider block" style={{ color: "#6B6B6B" }}>
+                      <span
+                        className="text-xs font-semibold uppercase tracking-wider block"
+                        style={{ color: "#6B6B6B" }}
+                      >
                         Next Reward
                       </span>
-                      <span className="text-[11px] font-medium truncate block leading-tight mt-0.5" style={{ color: "#1F1F1F" }}>
+                      <span
+                        className="text-[11px] font-medium truncate block leading-tight mt-0.5"
+                        style={{ color: "#1F1F1F" }}
+                      >
                         {nearestReward.name}
                       </span>
                     </div>
@@ -386,11 +451,12 @@ export default function Rewards() {
                 </>
               ) : (
                 <>
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: "#6B6B6B" }}>
-                      All Rewards Unlocked!
-                    </span>
-                  </div>
+                  <span
+                    className="text-xs font-semibold uppercase tracking-wider block mb-2"
+                    style={{ color: "#6B6B6B" }}
+                  >
+                    All Rewards Unlocked!
+                  </span>
                   <div className="h-2 rounded-full overflow-hidden" style={{ background: "#F4ECE2" }}>
                     <div
                       className="h-full rounded-full"
@@ -405,13 +471,12 @@ export default function Rewards() {
             </div>
           )}
 
-          {/* Skeleton fallback */}
-          {!balance || !status ? (
+          {(!balance || !status) && (
             <div className="flex-1 rounded-lg p-4" style={{ background: "#FFFFFF" }}>
               <Skeleton className="h-3 w-3/4 mb-3 rounded" />
               <Skeleton className="h-2 w-full rounded-full" />
             </div>
-          ) : null}
+          )}
         </div>
 
         {/* ── Tabs ── */}
@@ -432,7 +497,7 @@ export default function Rewards() {
           ))}
         </div>
 
-        {/* ── Redeem ── */}
+        {/* ── Redeem Tab ── */}
         {tab === "redeem" && (
           <div className="space-y-3">
             {catalogLoading ? (
@@ -460,7 +525,7 @@ export default function Rewards() {
           </div>
         )}
 
-        {/* ── History ── */}
+        {/* ── History Tab ── */}
         {tab === "history" && (
           <div
             className="rounded-lg overflow-hidden"
@@ -474,7 +539,7 @@ export default function Rewards() {
               </div>
             ) : transactions?.length ? (
               <div className="divide-y" style={{ borderColor: "#E2E2E2" }}>
-                {transactions.map((tx) => (
+                {transactions.map((tx: { id: number; description: string; createdAt: string; amount: number }) => (
                   <div key={tx.id} className="px-4 py-3 flex items-center justify-between">
                     <div className="min-w-0 mr-4">
                       <p className="text-sm font-medium truncate" style={{ color: "#1F1F1F" }}>
@@ -520,7 +585,7 @@ export default function Rewards() {
         >
           <div className="flex items-center gap-3">
             <div className="flex gap-0.5">
-              {[1,2,3,4,5].map((s) => (
+              {[1, 2, 3, 4, 5].map((s) => (
                 <Star key={s} size={13} fill="#C89B3C" stroke="none" />
               ))}
             </div>

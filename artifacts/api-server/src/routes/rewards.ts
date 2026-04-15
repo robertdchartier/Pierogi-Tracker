@@ -364,13 +364,27 @@ router.post("/rewards/add-points", requireAdmin, async (req, res): Promise<void>
       item.pointsRequired - newBalance <= item.pointsRequired * 0.20,
   );
 
-  if (nearThreshold && !activeBoost) {
-    const boostExpiry = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-    await db.insert(nearRewardBoostsTable).values({
-      userId,
-      multiplier: 2.0,
-      expiresAt: boostExpiry,
-    });
+  if (nearThreshold) {
+    const [stillActiveBoost] = await db
+      .select()
+      .from(nearRewardBoostsTable)
+      .where(
+        and(
+          eq(nearRewardBoostsTable.userId, userId),
+          eq(nearRewardBoostsTable.isUsed, false),
+          gt(nearRewardBoostsTable.expiresAt, now),
+        ),
+      )
+      .limit(1);
+
+    if (!stillActiveBoost) {
+      const boostExpiry = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+      await db.insert(nearRewardBoostsTable).values({
+        userId,
+        multiplier: 2.0,
+        expiresAt: boostExpiry,
+      });
+    }
   }
 
   res.json({
