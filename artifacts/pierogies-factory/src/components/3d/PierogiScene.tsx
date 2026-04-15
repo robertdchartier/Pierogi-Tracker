@@ -76,94 +76,77 @@ function SceneContent() {
   );
 }
 
-/* ─────────────────────────────────────────────────────────────
-   Accurate SVG Pierogi — pale cream dough + pan-fry patches
-   Based on real pierogi reference photo
-   ───────────────────────────────────────────────────────────── */
+/* ── SVG Pierogi — pan-fried golden-amber, pale crimp, static ── */
 function PierogiFallback({ className = "" }: { className?: string }) {
+  const body = "M 26 158 A 134 104 0 0 1 294 158 Z";
+  const arc  = "M 26 158 A 134 104 0 0 1 294 158";
   return (
     <div className={`${className} flex items-center justify-center`}>
       <svg
-        viewBox="0 0 320 230"
+        viewBox="0 0 320 240"
         style={{ width: "100%", maxWidth: 290, overflow: "visible" }}
         aria-hidden
       >
         <defs>
-          {/* Dough body — pale cream/beige radial gradient */}
-          <radialGradient id="pg-body" cx="38%" cy="22%" r="76%">
-            <stop offset="0%"   stopColor="#F5EDD5" />
-            <stop offset="28%"  stopColor="#E4D2AA" />
-            <stop offset="60%"  stopColor="#CAB98C" />
-            <stop offset="100%" stopColor="#A89870" />
+          {/* Pan-fried golden-amber surface — warm caramel at center, dark at edges */}
+          <radialGradient id="pg-body" cx="42%" cy="28%" r="72%">
+            <stop offset="0%"   stopColor="#DEAA38" />
+            <stop offset="22%"  stopColor="#C28820" />
+            <stop offset="52%"  stopColor="#9A6010" />
+            <stop offset="78%"  stopColor="#6E3E08" />
+            <stop offset="100%" stopColor="#4A2806" />
           </radialGradient>
 
-          {/* Clip pan-fry patches to body outline */}
+          {/* Clip caramelization patches to body */}
           <clipPath id="pg-clip">
-            <path d="M 26 146 A 134 80 0 0 1 294 146 Z" />
+            <path d={body} />
           </clipPath>
         </defs>
 
-        <style>{`
-          @keyframes pgBob {
-            0%, 100% { transform: translateY(0px);  }
-            50%       { transform: translateY(-20px); }
-          }
-          .pg-bob { animation: pgBob 2.8s ease-in-out infinite; }
-        `}</style>
+        {/* Drop shadow */}
+        <ellipse cx="160" cy="212" rx="116" ry="11" fill="rgba(0,0,0,0.28)" />
 
-        {/* Static shadow */}
-        <ellipse cx="160" cy="200" rx="114" ry="12"
-          fill="rgba(0,0,0,0.20)" />
+        {/* Thickness edge — dark side wall */}
+        <path d="M 20 164 A 140 112 0 0 1 300 164 Z" fill="#3E2006" />
 
-        <g className="pg-bob">
+        {/* Golden-amber body face */}
+        <path d={body} fill="url(#pg-body)" />
 
-          {/* Thickness edge */}
-          <path d="M 20 152 A 140 86 0 0 1 300 152 Z"
-            fill="#9E8B6A" />
-
-          {/* Body face */}
-          <path d="M 26 146 A 134 80 0 0 1 294 146 Z"
-            fill="url(#pg-body)" />
-
-          {/* Pan-fry patches */}
-          <g clipPath="url(#pg-clip)">
-            <ellipse cx="122" cy="116" rx="66" ry="32"
-              fill="#C09040" fillOpacity="0.50"
-              transform="rotate(-14, 122, 116)" />
-            <ellipse cx="218" cy="124" rx="40" ry="20"
-              fill="#B07A28" fillOpacity="0.40"
-              transform="rotate(9, 218, 124)" />
-            <ellipse cx="86" cy="92" rx="26" ry="13"
-              fill="#C8A040" fillOpacity="0.30"
-              transform="rotate(-20, 86, 92)" />
-          </g>
-
-          {/* Crimp seam — dough-toned layered dashes */}
-          <path d="M 26 146 A 134 80 0 0 1 294 146"
-            fill="none" stroke="#7A6A4C" strokeWidth="26"
-            strokeLinecap="butt" strokeDasharray="24 8" />
-          <path d="M 26 146 A 134 80 0 0 1 294 146"
-            fill="none" stroke="#C4B080" strokeWidth="18"
-            strokeLinecap="round" strokeDasharray="22 10" strokeDashoffset="1" />
-          <path d="M 26 146 A 134 80 0 0 1 294 146"
-            fill="none" stroke="#E8E0C4" strokeWidth="9"
-            strokeLinecap="round" strokeDasharray="18 14" strokeDashoffset="3" />
-          <path d="M 26 146 A 134 80 0 0 1 294 146"
-            fill="none" stroke="rgba(255,252,242,0.55)" strokeWidth="4"
-            strokeLinecap="round" strokeDasharray="14 18" strokeDashoffset="5" />
-
-          {/* Bottom seam */}
-          <line x1="26" y1="146" x2="294" y2="146"
-            stroke="#786850" strokeWidth="3" strokeLinecap="round" />
-
-          {/* Surface highlights */}
-          <ellipse cx="116" cy="90" rx="58" ry="29"
-            fill="white" opacity="0.10" transform="rotate(-14, 116, 90)" />
-          <ellipse cx="96" cy="79" rx="23" ry="12"
-            fill="white" opacity="0.18" transform="rotate(-14, 96, 79)" />
-          <ellipse cx="82" cy="72" rx="7" ry="4"
-            fill="white" opacity="0.38" transform="rotate(-14, 82, 72)" />
+        {/* Caramelization patches — dark brown, clipped to body */}
+        <g clipPath="url(#pg-clip)">
+          <ellipse cx="148" cy="118" rx="88" ry="54"
+            fill="#5A2E06" fillOpacity="0.50" transform="rotate(-6, 148, 118)" />
+          <ellipse cx="200" cy="138" rx="55" ry="36"
+            fill="#6A3808" fillOpacity="0.42" transform="rotate(12, 200, 138)" />
+          <ellipse cx="96" cy="110" rx="42" ry="28"
+            fill="#482808" fillOpacity="0.38" transform="rotate(-18, 96, 110)" />
         </g>
+
+        {/* Crimp seam — pale dough, clearly lighter than the golden body */}
+        <path d={arc}
+          fill="none" stroke="#6A5830" strokeWidth="28"
+          strokeLinecap="butt" strokeDasharray="22 8" />
+        <path d={arc}
+          fill="none" stroke="#D4BC7C" strokeWidth="20"
+          strokeLinecap="round" strokeDasharray="20 10" strokeDashoffset="1" />
+        <path d={arc}
+          fill="none" stroke="#EEE4B8" strokeWidth="10"
+          strokeLinecap="round" strokeDasharray="16 14" strokeDashoffset="3" />
+        <path d={arc}
+          fill="none" stroke="rgba(255,253,240,0.60)" strokeWidth="4"
+          strokeLinecap="round" strokeDasharray="12 18" strokeDashoffset="5" />
+
+        {/* Base seam line */}
+        <line x1="26" y1="158" x2="294" y2="158"
+          stroke="#3E2006" strokeWidth="3" strokeLinecap="round" />
+
+        {/* Oil/butter sheen highlights */}
+        <ellipse cx="118" cy="96" rx="64" ry="30"
+          fill="white" opacity="0.09" transform="rotate(-12, 118, 96)" />
+        <ellipse cx="98" cy="82" rx="27" ry="13"
+          fill="white" opacity="0.16" transform="rotate(-12, 98, 82)" />
+        <ellipse cx="84" cy="74" rx="9" ry="5"
+          fill="white" opacity="0.32" transform="rotate(-12, 84, 74)" />
       </svg>
     </div>
   );
