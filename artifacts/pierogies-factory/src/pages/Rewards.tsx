@@ -3,7 +3,7 @@ import { LoyaltyCard } from "@/components/ui/LoyaltyCard";
 import { RewardCard } from "@/components/ui/RewardCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
-import { Gift } from "lucide-react";
+import { Gift, Star, ExternalLink } from "lucide-react";
 import { useState } from "react";
 
 type Tab = "redeem" | "history";
@@ -170,6 +170,31 @@ export default function Rewards() {
             )}
           </div>
         )}
+        {/* ── Google Review Prompt ── */}
+        <a
+          href="https://maps.app.goo.gl/hgruYvuZRUkJjYk48"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center justify-between px-4 py-3.5 rounded-lg mt-2 transition-opacity hover:opacity-80"
+          style={{ background: "#FFFFFF", border: "1px solid #E8D8C3" }}
+        >
+          <div className="flex items-center gap-3">
+            <div className="flex gap-0.5">
+              {[1,2,3,4,5].map((s) => (
+                <Star key={s} size={13} fill="#C89B3C" stroke="none" />
+              ))}
+            </div>
+            <div>
+              <p className="text-sm font-semibold leading-tight" style={{ color: "#1F1F1F" }}>
+                Love Pierogies Factory?
+              </p>
+              <p className="text-xs" style={{ color: "#6B6B6B" }}>
+                Leave us a Google review
+              </p>
+            </div>
+          </div>
+          <ExternalLink size={14} style={{ color: "#8B2C2C", flexShrink: 0 }} />
+        </a>
       </div>
     </div>
   );

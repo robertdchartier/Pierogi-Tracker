@@ -8,7 +8,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { LogOut, Loader2, Save, Bell } from "lucide-react";
+import { LogOut, Loader2, Save, Bell, ExternalLink } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -212,6 +212,41 @@ export default function Profile() {
               </Form>
             </div>
           )}
+        </div>
+
+        {/* ── Follow Us ── */}
+        <div className="rounded-lg px-4 py-4" style={{ background: "#FFFFFF", border: "1px solid #E2E2E2" }}>
+          <p className="text-[10px] uppercase tracking-[0.2em] font-semibold mb-3" style={{ color: "#6B6B6B" }}>
+            Follow us for updates &amp; specials
+          </p>
+          <div className="flex gap-3">
+            <a
+              href="https://www.instagram.com/pierogiesfactory/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded text-sm font-semibold transition-opacity hover:opacity-80"
+              style={{ background: "#F4ECE2", color: "#1F1F1F", border: "1px solid #E2E2E2" }}
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                <circle cx="12" cy="12" r="4"/>
+                <circle cx="17.5" cy="6.5" r="0.1" fill="currentColor" strokeWidth="2.5"/>
+              </svg>
+              Instagram
+            </a>
+            <a
+              href="https://www.facebook.com/pierogiesfactory"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded text-sm font-semibold transition-opacity hover:opacity-80"
+              style={{ background: "#F4ECE2", color: "#1F1F1F", border: "1px solid #E2E2E2" }}
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+              </svg>
+              Facebook
+            </a>
+          </div>
         </div>
 
         {/* ── Sign Out ── */}
