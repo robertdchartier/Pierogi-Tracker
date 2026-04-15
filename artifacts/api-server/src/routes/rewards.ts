@@ -116,7 +116,7 @@ router.get("/rewards/status", requireAuth, async (req, res): Promise<void> => {
   const hoursUntilReset = getHoursUntilWeekReset();
 
   const now = new Date();
-  const [activeBoost] = await db
+  const activeBoosts = await db
     .select()
     .from(nearRewardBoostsTable)
     .where(
@@ -126,8 +126,12 @@ router.get("/rewards/status", requireAuth, async (req, res): Promise<void> => {
         gt(nearRewardBoostsTable.expiresAt, now),
       ),
     )
-    .orderBy(desc(nearRewardBoostsTable.createdAt))
-    .limit(1);
+    .orderBy(desc(nearRewardBoostsTable.createdAt));
+
+  const combinedBoostMultiplier = activeBoosts.reduce((acc, b) => acc * b.multiplier, 1.0);
+  const nearRewardBoost = activeBoosts.find((b) => b.boostType === "near_reward") ?? null;
+  const timeBased = activeBoosts.filter((b) => b.boostType === "time_based");
+  const reportedBoostMultiplier = activeBoosts.length > 0 ? combinedBoostMultiplier : null;
 
   const catalog = await db
     .select()
@@ -135,11 +139,10 @@ router.get("/rewards/status", requireAuth, async (req, res): Promise<void> => {
     .where(eq(rewardsCatalogTable.isActive, true))
     .orderBy(asc(rewardsCatalogTable.pointsRequired));
 
-  const nearestReward = catalog
-    .filter((item) => item.pointsRequired > currentBalance)
-    .sort((a, b) => a.pointsRequired - b.pointsRequired)[0] ?? null;
+  const nearestReward =
+    catalog.find((item) => item.pointsRequired > currentBalance) ?? null;
 
-  const [unclaimedMystery] = await db
+  const unclaimedMysteries = await db
     .select()
     .from(mysteryRewardsTable)
     .where(
@@ -148,8 +151,7 @@ router.get("/rewards/status", requireAuth, async (req, res): Promise<void> => {
         eq(mysteryRewardsTable.isUsed, false),
       ),
     )
-    .orderBy(desc(mysteryRewardsTable.grantedAt))
-    .limit(1);
+    .orderBy(desc(mysteryRewardsTable.grantedAt));
 
   res.json({
     tier,
@@ -168,21 +170,23 @@ router.get("/rewards/status", requireAuth, async (req, res): Promise<void> => {
           deficit: nearestReward.pointsRequired - currentBalance,
         }
       : null,
-    activeBoost: activeBoost
-      ? {
-          multiplier: activeBoost.multiplier,
-          expiresAt: activeBoost.expiresAt.toISOString(),
-        }
-      : null,
-    unclaimedMystery: unclaimedMystery
-      ? {
-          id: unclaimedMystery.id,
-          rewardType: unclaimedMystery.rewardType,
-          rewardValue: unclaimedMystery.rewardValue,
-          grantedAt: unclaimedMystery.grantedAt.toISOString(),
-        }
-      : null,
+    activeBoost:
+      activeBoosts.length > 0
+        ? {
+            multiplier: reportedBoostMultiplier,
+            expiresAt: activeBoosts[0].expiresAt.toISOString(),
+          }
+        : null,
+    unclaimedMysteries: unclaimedMysteries.map((m) => ({
+      id: m.id,
+      rewardType: m.rewardType,
+      rewardValue: m.rewardValue,
+      grantedAt: m.grantedAt.toISOString(),
+    })),
   });
+
+  void nearRewardBoost;
+  void timeBased;
 });
 
 router.get("/rewards/transactions", requireAuth, async (req, res): Promise<void> => {
@@ -260,22 +264,13 @@ router.post("/rewards/add-points", requireAdmin, async (req, res): Promise<void>
       }
       await db
         .update(userStreaksTable)
-        .set({
-          visitCount: newVisitCount,
-          lastVisitDate: todayStr,
-          updatedAt: now,
-        })
+        .set({ visitCount: newVisitCount, lastVisitDate: todayStr, updatedAt: now })
         .where(eq(userStreaksTable.userId, userId));
     } else {
       newVisitCount = 1;
       await db
         .update(userStreaksTable)
-        .set({
-          visitCount: 1,
-          weekStartDate: currentWeek,
-          lastVisitDate: todayStr,
-          updatedAt: now,
-        })
+        .set({ visitCount: 1, weekStartDate: currentWeek, lastVisitDate: todayStr, updatedAt: now })
         .where(eq(userStreaksTable.userId, userId));
     }
   } else {
@@ -290,7 +285,8 @@ router.post("/rewards/add-points", requireAdmin, async (req, res): Promise<void>
 
   const streakMultiplier = getStreakMultiplier(newVisitCount);
 
-  const [activeBoost] = await db
+  // Fetch ALL currently active boosts (stack them all)
+  const activeBoosts = await db
     .select()
     .from(nearRewardBoostsTable)
     .where(
@@ -299,13 +295,10 @@ router.post("/rewards/add-points", requireAdmin, async (req, res): Promise<void>
         eq(nearRewardBoostsTable.isUsed, false),
         gt(nearRewardBoostsTable.expiresAt, now),
       ),
-    )
-    .orderBy(desc(nearRewardBoostsTable.createdAt))
-    .limit(1);
+    );
 
-  const boostMultiplier = activeBoost ? activeBoost.multiplier : 1.0;
-  const finalMultiplier = streakMultiplier * boostMultiplier;
-
+  const combinedBoostMultiplier = activeBoosts.reduce((acc, b) => acc * b.multiplier, 1.0);
+  const finalMultiplier = streakMultiplier * combinedBoostMultiplier;
   const finalAmount =
     finalMultiplier > 1.0 ? Math.round(amount * finalMultiplier) : amount;
 
@@ -314,9 +307,11 @@ router.post("/rewards/add-points", requireAdmin, async (req, res): Promise<void>
       ? `${description} (${finalMultiplier.toFixed(2).replace(/\.?0+$/, "")}× boost!)`
       : description;
 
-  await db
-    .insert(pointTransactionsTable)
-    .values({ userId, amount: finalAmount, description: descriptionWithBonus });
+  await db.insert(pointTransactionsTable).values({
+    userId,
+    amount: finalAmount,
+    description: descriptionWithBonus,
+  });
 
   const [existing] = await db
     .select()
@@ -337,19 +332,17 @@ router.post("/rewards/add-points", requireAdmin, async (req, res): Promise<void>
   } else {
     [updated] = await db
       .insert(rewardPointsTable)
-      .values({
-        userId,
-        pointsBalance: finalAmount,
-        lifetimePoints: finalAmount,
-      })
+      .values({ userId, pointsBalance: finalAmount, lifetimePoints: finalAmount })
       .returning();
   }
 
-  if (activeBoost) {
+  // Only consume one-shot near_reward boosts (not time-based mystery boosts)
+  const nearRewardBoosts = activeBoosts.filter((b) => b.boostType === "near_reward");
+  for (const boost of nearRewardBoosts) {
     await db
       .update(nearRewardBoostsTable)
       .set({ isUsed: true })
-      .where(eq(nearRewardBoostsTable.id, activeBoost.id));
+      .where(eq(nearRewardBoostsTable.id, boost.id));
   }
 
   const newBalance = updated.pointsBalance;
@@ -361,27 +354,30 @@ router.post("/rewards/add-points", requireAdmin, async (req, res): Promise<void>
   const nearThreshold = catalog.some(
     (item) =>
       newBalance < item.pointsRequired &&
-      item.pointsRequired - newBalance <= item.pointsRequired * 0.20,
+      item.pointsRequired - newBalance <= item.pointsRequired * 0.2,
   );
 
   if (nearThreshold) {
-    const [stillActiveBoost] = await db
+    // Re-check for active near_reward boost after consumption
+    const [existingNearBoost] = await db
       .select()
       .from(nearRewardBoostsTable)
       .where(
         and(
           eq(nearRewardBoostsTable.userId, userId),
+          eq(nearRewardBoostsTable.boostType, "near_reward"),
           eq(nearRewardBoostsTable.isUsed, false),
           gt(nearRewardBoostsTable.expiresAt, now),
         ),
       )
       .limit(1);
 
-    if (!stillActiveBoost) {
+    if (!existingNearBoost) {
       const boostExpiry = new Date(now.getTime() + 24 * 60 * 60 * 1000);
       await db.insert(nearRewardBoostsTable).values({
         userId,
         multiplier: 2.0,
+        boostType: "near_reward",
         expiresAt: boostExpiry,
       });
     }
@@ -426,13 +422,14 @@ router.post("/rewards/redeem", requireAuth, async (req, res): Promise<void> => {
     description: `Redeemed: ${reward.name}`,
   });
 
-  await db
+  const [updatedBalance] = await db
     .update(rewardPointsTable)
     .set({
       pointsBalance: balance.pointsBalance - reward.pointsRequired,
       updatedAt: new Date(),
     })
-    .where(eq(rewardPointsTable.userId, req.session.userId!));
+    .where(eq(rewardPointsTable.userId, req.session.userId!))
+    .returning();
 
   const allRewards = await db
     .select()
@@ -440,8 +437,7 @@ router.post("/rewards/redeem", requireAuth, async (req, res): Promise<void> => {
     .where(eq(rewardsCatalogTable.isActive, true))
     .orderBy(asc(rewardsCatalogTable.pointsRequired));
 
-  const lowestPoints =
-    allRewards.length > 0 ? allRewards[0].pointsRequired : 50;
+  const lowestPoints = allRewards.length > 0 ? allRewards[0].pointsRequired : 50;
 
   const mysteryTypes: Array<{ type: string; value: string; bonusPoints?: number }> = [
     {
@@ -480,7 +476,7 @@ router.post("/rewards/redeem", requireAuth, async (req, res): Promise<void> => {
     await db
       .update(rewardPointsTable)
       .set({
-        pointsBalance: balance.pointsBalance - reward.pointsRequired + chosen.bonusPoints,
+        pointsBalance: updatedBalance.pointsBalance + chosen.bonusPoints,
         lifetimePoints: balance.lifetimePoints + chosen.bonusPoints,
         updatedAt: new Date(),
       })
@@ -490,6 +486,7 @@ router.post("/rewards/redeem", requireAuth, async (req, res): Promise<void> => {
     await db.insert(nearRewardBoostsTable).values({
       userId: req.session.userId!,
       multiplier: 1.5,
+      boostType: "time_based",
       expiresAt: boostExpiry,
     });
   }

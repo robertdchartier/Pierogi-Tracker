@@ -41,6 +41,7 @@ export const nearRewardBoostsTable = pgTable("near_reward_boosts", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull().references(() => usersTable.id),
   multiplier: real("multiplier").notNull().default(2.0),
+  boostType: varchar("boost_type", { length: 20 }).notNull().default("near_reward"),
   expiresAt: timestamp("expires_at").notNull(),
   isUsed: boolean("is_used").notNull().default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),

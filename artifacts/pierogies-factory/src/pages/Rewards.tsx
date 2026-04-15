@@ -21,14 +21,14 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { useState, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 type Tab = "redeem" | "history";
 
 const BOOST_DISMISSED_KEY = "pf_boost_dismissed";
 const SCRATCH_TILES = 18;
-const SCRATCH_THRESHOLD = 11; // ~60%
+const SCRATCH_THRESHOLD = 11;
 
 function getMysteryIcon(rewardType: string) {
   if (rewardType === "boost_48h") return <Zap size={24} style={{ color: "#C89B3C" }} />;
@@ -62,6 +62,16 @@ function sortCatalogByPriceBucket(items: RewardItem[]): RewardItem[] {
     if (diff !== 0) return diff;
     return a.pointsRequired - b.pointsRequired;
   });
+}
+
+function getWeekResetMs(): number {
+  const now = new Date();
+  const nextMonday = new Date(now);
+  const day = now.getDay();
+  const daysUntilMonday = day === 0 ? 1 : 8 - day;
+  nextMonday.setDate(now.getDate() + daysUntilMonday);
+  nextMonday.setHours(0, 0, 0, 0);
+  return nextMonday.getTime();
 }
 
 interface ScratchTileProps {
@@ -145,9 +155,8 @@ function MysteryRevealModal({ mystery, onClose }: MysteryRevealModalProps) {
             Mystery Reward Unlocked
           </p>
 
-          {/* Reward content — always rendered, scratch tiles overlay it */}
-          <div className="relative w-full">
-            {/* Revealed content underneath */}
+          {/* Reward content underneath scratch grid */}
+          <div className="relative w-full select-none">
             <motion.div
               animate={{ opacity: fullyRevealed ? 1 : 0.15 }}
               className="flex flex-col items-center gap-2 py-2"
@@ -169,15 +178,14 @@ function MysteryRevealModal({ mystery, onClose }: MysteryRevealModalProps) {
               </p>
             </motion.div>
 
-            {/* Scratch tile grid overlay */}
+            {/* Gold scratch tile grid overlay */}
             <AnimatePresence>
               {!fullyRevealed && (
                 <motion.div
                   initial={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   className="absolute inset-0 grid gap-0.5 py-2"
-                  style={{ gridTemplateColumns: `repeat(6, 1fr)` }}
-                  onPointerLeave={() => {}} /* keep pointer events active */
+                  style={{ gridTemplateColumns: "repeat(6, 1fr)" }}
                 >
                   {Array.from({ length: SCRATCH_TILES }).map((_, i) => (
                     <ScratchTile
@@ -217,6 +225,7 @@ function MysteryRevealModal({ mystery, onClose }: MysteryRevealModalProps) {
 export default function Rewards() {
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<Tab>("redeem");
+  const [nowMs, setNowMs] = useState(() => Date.now());
   const [boostDismissed, setBoostDismissed] = useState(() => {
     try {
       return localStorage.getItem(BOOST_DISMISSED_KEY) === "1";
@@ -226,6 +235,12 @@ export default function Rewards() {
   });
   const [redeemingId, setRedeemingId] = useState<number | null>(null);
   const [mysteryToReveal, setMysteryToReveal] = useState<MysteryRewardInfo | null>(null);
+
+  // Live clock tick for countdowns
+  useEffect(() => {
+    const id = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
 
   const { data: user, isLoading: userLoading } = useGetMe();
   const { data: balance, isLoading: balanceLoading } = useGetRewardsBalance();
@@ -271,18 +286,19 @@ export default function Rewards() {
   const boostExpiresAt = status?.activeBoost?.expiresAt
     ? new Date(status.activeBoost.expiresAt)
     : null;
-  const boostHoursLeft = boostExpiresAt
-    ? Math.ceil((boostExpiresAt.getTime() - Date.now()) / (1000 * 60 * 60))
-    : null;
+  const boostMsLeft = boostExpiresAt ? boostExpiresAt.getTime() - nowMs : null;
+  const boostHoursLeft = boostMsLeft !== null ? Math.max(0, Math.ceil(boostMsLeft / 3600000)) : null;
   const boostIsUrgent = boostHoursLeft !== null && boostHoursLeft <= 2;
 
   const visitCount = status?.currentStreak ?? 0;
-  const hoursUntilReset = status?.hoursUntilReset ?? 0;
+  const weekResetMs = getWeekResetMs();
+  const resetMsLeft = weekResetMs - nowMs;
+  const hoursUntilReset = Math.max(0, Math.ceil(resetMsLeft / 3600000));
   const streakWarning = visitCount >= 1 && hoursUntilReset <= 24;
 
   return (
     <div className="pb-10" style={{ background: "#F7F1E8" }}>
-      {/* ── Mystery Scratch Reveal Modal ── */}
+      {/* Mystery Scratch Reveal Modal */}
       <AnimatePresence>
         {mysteryToReveal && (
           <MysteryRevealModal
@@ -292,7 +308,7 @@ export default function Rewards() {
         )}
       </AnimatePresence>
 
-      {/* ── Header ── */}
+      {/* Header */}
       <div className="relative px-5 pt-10 pb-7" style={{ background: "#8B2C2C" }}>
         <div
           className="absolute bottom-0 left-0 right-0 h-[3px]"
@@ -313,7 +329,7 @@ export default function Rewards() {
       </div>
 
       <div className="px-4 -mt-1">
-        {/* ── Loyalty Card ── */}
+        {/* Loyalty Card */}
         <div className="mt-6 mb-5">
           {isLoading || !user || !balance ? (
             <Skeleton className="h-48 w-full rounded-xl" />
@@ -329,7 +345,7 @@ export default function Rewards() {
           )}
         </div>
 
-        {/* ── Boost Banner ── */}
+        {/* Boost Banner */}
         {hasBoost && status?.activeBoost && (
           <div
             className="mb-4 rounded-lg px-4 py-3 flex items-center gap-3"
@@ -359,13 +375,16 @@ export default function Rewards() {
                   : `Expires in ${boostHoursLeft}h`}
               </p>
             </div>
-            <button onClick={dismissBoost} className="opacity-40 hover:opacity-80 transition-opacity shrink-0">
+            <button
+              onClick={dismissBoost}
+              className="opacity-40 hover:opacity-80 transition-opacity shrink-0"
+            >
               <X size={14} style={{ color: "#1F1F1F" }} />
             </button>
           </div>
         )}
 
-        {/* ── Streak + Progress Row ── */}
+        {/* Streak + Progress Row */}
         <div className="mb-5 flex gap-3">
           {/* Streak indicator — always visible */}
           {status && (
@@ -380,11 +399,17 @@ export default function Rewards() {
             >
               <Flame
                 size={20}
-                style={{ color: visitCount === 0 ? "#BDBDBD" : streakWarning ? "#C84B2C" : "#E07830" }}
+                style={{
+                  color:
+                    visitCount === 0 ? "#BDBDBD" : streakWarning ? "#C84B2C" : "#E07830",
+                }}
               />
               <div
                 className="font-bold text-xl leading-tight mt-0.5"
-                style={{ fontFamily: "'Playfair Display', serif", color: visitCount === 0 ? "#BDBDBD" : "#1F1F1F" }}
+                style={{
+                  fontFamily: "'Playfair Display', serif",
+                  color: visitCount === 0 ? "#BDBDBD" : "#1F1F1F",
+                }}
               >
                 {visitCount}×
               </div>
@@ -398,7 +423,10 @@ export default function Rewards() {
               )}
               <p
                 className="text-[8px] uppercase tracking-wider text-center leading-tight mt-1"
-                style={{ color: visitCount === 0 ? "#BDBDBD" : streakWarning ? "#C84B2C" : "#6B6B6B" }}
+                style={{
+                  color:
+                    visitCount === 0 ? "#BDBDBD" : streakWarning ? "#C84B2C" : "#6B6B6B",
+                }}
               >
                 {visitCount === 0
                   ? "No visits"
@@ -409,7 +437,7 @@ export default function Rewards() {
             </div>
           )}
 
-          {/* Smart progress bar toward nearest reward */}
+          {/* Smart progress bar toward nearest catalog reward */}
           {balance && status && (
             <div
               className="flex-1 rounded-lg p-4"
@@ -479,7 +507,7 @@ export default function Rewards() {
           )}
         </div>
 
-        {/* ── Tabs ── */}
+        {/* Tabs */}
         <div className="flex gap-0 mb-5" style={{ borderBottom: "1px solid #E2E2E2" }}>
           {(["redeem", "history"] as Tab[]).map((t) => (
             <button
@@ -497,7 +525,7 @@ export default function Rewards() {
           ))}
         </div>
 
-        {/* ── Redeem Tab ── */}
+        {/* Redeem Tab */}
         {tab === "redeem" && (
           <div className="space-y-3">
             {catalogLoading ? (
@@ -525,7 +553,7 @@ export default function Rewards() {
           </div>
         )}
 
-        {/* ── History Tab ── */}
+        {/* History Tab */}
         {tab === "history" && (
           <div
             className="rounded-lg overflow-hidden"
@@ -539,28 +567,30 @@ export default function Rewards() {
               </div>
             ) : transactions?.length ? (
               <div className="divide-y" style={{ borderColor: "#E2E2E2" }}>
-                {transactions.map((tx: { id: number; description: string; createdAt: string; amount: number }) => (
-                  <div key={tx.id} className="px-4 py-3 flex items-center justify-between">
-                    <div className="min-w-0 mr-4">
-                      <p className="text-sm font-medium truncate" style={{ color: "#1F1F1F" }}>
-                        {tx.description}
-                      </p>
-                      <p className="text-[11px] mt-0.5" style={{ color: "#6B6B6B" }}>
-                        {format(new Date(tx.createdAt), "MMM d, yyyy")}
-                      </p>
+                {transactions.map(
+                  (tx: { id: number; description: string; createdAt: string; amount: number }) => (
+                    <div key={tx.id} className="px-4 py-3 flex items-center justify-between">
+                      <div className="min-w-0 mr-4">
+                        <p className="text-sm font-medium truncate" style={{ color: "#1F1F1F" }}>
+                          {tx.description}
+                        </p>
+                        <p className="text-[11px] mt-0.5" style={{ color: "#6B6B6B" }}>
+                          {format(new Date(tx.createdAt), "MMM d, yyyy")}
+                        </p>
+                      </div>
+                      <span
+                        className="text-sm font-bold shrink-0"
+                        style={{
+                          fontFamily: "'Playfair Display', serif",
+                          color: tx.amount > 0 ? "#2D7A3A" : "#8B2C2C",
+                        }}
+                      >
+                        {tx.amount > 0 ? "+" : ""}
+                        {tx.amount} pts
+                      </span>
                     </div>
-                    <span
-                      className="text-sm font-bold shrink-0"
-                      style={{
-                        fontFamily: "'Playfair Display', serif",
-                        color: tx.amount > 0 ? "#2D7A3A" : "#8B2C2C",
-                      }}
-                    >
-                      {tx.amount > 0 ? "+" : ""}
-                      {tx.amount} pts
-                    </span>
-                  </div>
-                ))}
+                  ),
+                )}
               </div>
             ) : (
               <div className="py-12 text-center">
@@ -575,7 +605,7 @@ export default function Rewards() {
           </div>
         )}
 
-        {/* ── Google Review Prompt ── */}
+        {/* Google Review Prompt */}
         <a
           href="https://maps.app.goo.gl/hgruYvuZRUkJjYk48"
           target="_blank"

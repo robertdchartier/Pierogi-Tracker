@@ -150,7 +150,7 @@ export interface RewardsStatus {
   hoursUntilReset: number;
   nearestReward?: NearestReward | null;
   activeBoost?: ActiveBoostInfo | null;
-  unclaimedMystery?: MysteryRewardInfo | null;
+  unclaimedMysteries?: MysteryRewardInfo[];
 }
 
 export interface RedeemRewardResponse {

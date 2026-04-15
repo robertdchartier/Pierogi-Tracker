@@ -728,10 +728,10 @@ components:
           nullable: true
           allOf:
             - $ref: "#/components/schemas/ActiveBoostInfo"
-        unclaimedMystery:
-          nullable: true
-          allOf:
-            - $ref: "#/components/schemas/MysteryRewardInfo"
+        unclaimedMysteries:
+          type: array
+          items:
+            $ref: "#/components/schemas/MysteryRewardInfo"
       required:
         - tier
         - tierLabel
