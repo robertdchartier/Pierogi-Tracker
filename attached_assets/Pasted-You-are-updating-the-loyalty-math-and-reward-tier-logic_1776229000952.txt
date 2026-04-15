@@ -1,0 +1,209 @@
+You are updating the loyalty math and reward tier logic for my restaurant rewards app.
+
+I do NOT want a “currency discount” rewards system.
+I want an item-based rewards system that feels premium, realistic, and aligned with my actual menu structure.
+
+Build the rewards logic using menu-aligned reward tiers instead of “spend X, get Y off.”
+
+OBJECTIVE
+
+* Keep the app feeling like customers unlock real menu rewards
+* Do not show currency-off rewards in the loyalty UI
+* Make the system feel polished and believable for a live demo
+* Keep reward items, names, and categories editable in admin
+
+EARN LOGIC
+
+* Customers earn 10 points per 1 unit of eligible spend
+* Only count pre-tax subtotal
+* Do not award points on tax, tips, fees, gift cards, or excluded charges
+* Formula:
+  pointsEarned = floor(eligibleSubtotal * 10)
+
+REWARD TIER STRUCTURE
+Use these default unlock tiers:
+
+* 50 points
+* 75 points
+* 100 points
+* 125 points
+* 150 points
+* 300 points
+
+TIER INTENT
+These tiers should map to menu-style reward classes like this:
+
+* 50 points = small add-on reward
+* 75 points = side-or-soup reward
+* 100 points = dessert-or-kids-tier reward
+* 125 points = classic individual meal reward
+* 150 points = hero menu reward
+* 300 points = premium or VIP reward
+
+DEFAULT REWARD EXAMPLES
+Do not hardcode exact branded menu items permanently, but use these as seeded demo examples:
+
+* 50 points:
+
+  * free topping
+  * free sauce add-on
+  * small bonus add-on
+
+* 75 points:
+
+  * free side
+  * free soup
+  * free salad
+
+* 100 points:
+
+  * free dessert
+  * free kids-tier item
+  * free upgraded snack item
+
+* 125 points:
+
+  * free 6-piece signature item
+  * free handheld signature item
+  * free rotating featured item
+
+* 150 points:
+
+  * free 10-piece signature item
+  * free standard entrée-tier reward
+  * free premium featured item
+
+* 300 points:
+
+  * VIP reward
+  * premium platter-tier reward
+  * birthday or special occasion reward
+  * limited-time exclusive reward
+
+IMPORTANT REWARD PHILOSOPHY
+
+* Rewards should feel like unlocking real food, not getting a generic discount
+* Lower tiers should create quick wins
+* Mid tiers should feel exciting and attainable
+* Upper tiers should feel aspirational and premium
+* Keep the reward system flexible enough for seasonal updates
+
+REDEMPTION RULES
+
+* Maximum of 1 reward redeemed per order
+* If a customer redeems a reward and also buys paid items in the same order, they still earn points on the paid subtotal
+* The reward item itself should not generate points
+* Reward redemption must subtract the required points from the balance
+* Only unlocked rewards should be selectable
+* Locked rewards should still be visible in the app to encourage progression
+
+UX REQUIREMENTS
+
+* Show current points balance
+* Show next reward tier
+* Show points remaining until next unlock
+* Show a visual progress bar to next tier
+* Show all reward tiers in a clean ladder format
+* Clearly label rewards as locked, unlocked, or redeemed
+* In admin/demo mode, show the point math behind each order and unlock
+
+PROGRESSION MATH
+Use these helper formulas:
+
+pointsEarned = floor(eligibleSubtotal * 10)
+
+pointsToNextTier = max(0, nextTierPoints - currentPoints)
+
+progressPercent = min(100, (currentPoints / nextTierPoints) * 100)
+
+REWARD DATA MODEL
+Create a configurable reward tier object like this:
+
+const REWARD_TIERS = [
+{
+id: "tier_50",
+pointsRequired: 50,
+category: "add_on",
+name: "Small Add-On Reward",
+examples: ["Free Topping", "Free Sauce Add-On"]
+},
+{
+id: "tier_75",
+pointsRequired: 75,
+category: "side_soup",
+name: "Side or Soup Reward",
+examples: ["Free Side", "Free Soup", "Free Salad"]
+},
+{
+id: "tier_100",
+pointsRequired: 100,
+category: "dessert_kids",
+name: "Dessert or Kids Reward",
+examples: ["Free Dessert", "Free Kids Item"]
+},
+{
+id: "tier_125",
+pointsRequired: 125,
+category: "classic_meal",
+name: "Classic Reward",
+examples: ["Free 6-Piece Signature Item", "Free Handheld Item"]
+},
+{
+id: "tier_150",
+pointsRequired: 150,
+category: "hero_item",
+name: "Hero Reward",
+examples: ["Free 10-Piece Signature Item", "Free Standard Entree"]
+},
+{
+id: "tier_300",
+pointsRequired: 300,
+category: "vip",
+name: "VIP Reward",
+examples: ["Premium Reward", "Birthday Reward", "Limited-Time Exclusive"]
+}
+];
+
+CONFIG REQUIREMENTS
+Please make these admin-editable:
+
+* points per spend unit
+* reward tier thresholds
+* reward names
+* reward categories
+* reward examples
+* whether a reward is active
+* seasonal / limited-time reward toggles
+
+TECHNICAL REQUIREMENTS
+Implement:
+
+1. points ledger entries with timestamps
+2. reward redemption ledger entries
+3. current points balance calculation
+4. reward unlock logic
+5. next-tier progression logic
+6. one-reward-per-order validation
+7. admin-configurable reward tiers
+8. polished seed/demo data
+
+EXAMPLE CUSTOMER SCENARIOS
+
+* If a customer places a small order, they should start progressing toward the 50-point unlock
+* If a customer reaches 75 points, they should unlock a side-or-soup-tier reward
+* If a customer reaches 100 points, they should unlock a dessert-or-kids-tier reward
+* If a customer reaches 125 points, they should unlock a classic individual meal reward
+* If a customer reaches 150 points, they should unlock a hero reward
+* If a customer reaches 300 points, they should unlock a premium VIP-level reward
+
+IMPORTANT
+Do not present the loyalty system as “get money off.”
+Present it as “unlock food rewards.”
+Do not anchor the app UX around discounts.
+Anchor it around progression, unlocks, and premium customer experience.
+
+IMPORTANT
+Do not present the loyalty system as “get money off.”
+Present it as “unlock food rewards.”
+Do not anchor the app UX around discounts.
+Anchor it around progression, unlocks, and premium customer experience.

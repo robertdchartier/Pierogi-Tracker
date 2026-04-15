@@ -2,6 +2,7 @@ import { useRef, Suspense, useEffect, useState, Component, ReactNode } from "rea
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Environment, Float } from "@react-three/drei";
 import * as THREE from "three";
+import logoSrc from "@assets/Pierogies_Logo_1776221793914.JPG";
 
 function canUseWebGL(): boolean {
   try {
@@ -26,34 +27,75 @@ class CanvasErrorBoundary extends Component<
   }
 }
 
+/* ── 3D Pierogi mesh — golden-amber pan-fried with rotating animation ── */
 function PierogiMesh() {
   const groupRef = useRef<THREE.Group>(null!);
+
   useFrame((state) => {
     const t = state.clock.elapsedTime;
-    groupRef.current.rotation.y += 0.006;
-    groupRef.current.position.y = Math.sin(t * 0.7) * 0.05;
+    groupRef.current.rotation.y += 0.010;
+    groupRef.current.position.y = Math.sin(t * 0.75) * 0.07;
   });
-  const crimpCount = 20;
+
+  const crimpCount = 22;
+
   return (
-    <group ref={groupRef} rotation={[0.22, 0.3, 0]}>
-      <mesh castShadow scale={[1.85, 0.58, 1.2]}>
-        <sphereGeometry args={[1, 64, 48, 0, Math.PI * 2, 0, Math.PI * 0.72]} />
-        <meshStandardMaterial color="#D8C9A0" roughness={0.75} metalness={0.02} />
+    <group ref={groupRef} rotation={[0.45, 0.3, 0]}>
+
+      {/* Main body — golden-amber half-ellipsoid */}
+      <mesh castShadow scale={[2.1, 1.05, 1.45]}>
+        <sphereGeometry args={[1, 64, 48, 0, Math.PI * 2, 0, Math.PI * 0.52]} />
+        <meshStandardMaterial
+          color="#BF7C10"
+          roughness={0.58}
+          metalness={0.04}
+        />
       </mesh>
-      <mesh scale={[1.82, 0.6, 1.18]} position={[0, 0.05, 0]}>
-        <sphereGeometry args={[1, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.4]} />
-        <meshStandardMaterial color="#EAD9B0" roughness={0.65} metalness={0.0} />
+
+      {/* Bright highlight — top specular zone */}
+      <mesh scale={[1.1, 0.018, 0.78]} position={[0.28, 1.05, 0.18]}>
+        <sphereGeometry args={[1, 16, 16]} />
+        <meshStandardMaterial color="#F0C050" roughness={0.2} transparent opacity={0.55} />
       </mesh>
-      <mesh scale={[1.87, 0.18, 1.24]} rotation={[0, 0, 0]}>
-        <torusGeometry args={[1, 0.072, 10, 128]} />
-        <meshStandardMaterial color="#B8A880" roughness={0.9} metalness={0.0} />
+
+      {/* Dark caramelisation patch — centre */}
+      <mesh scale={[1.25, 0.016, 0.88]} position={[0, 1.0, -0.05]}>
+        <sphereGeometry args={[1, 16, 16]} />
+        <meshStandardMaterial color="#5A2E06" roughness={0.85} transparent opacity={0.50} />
       </mesh>
+
+      {/* Dark caramelisation patch — right */}
+      <mesh scale={[0.75, 0.014, 0.58]} position={[0.8, 0.88, 0.28]}>
+        <sphereGeometry args={[1, 12, 12]} />
+        <meshStandardMaterial color="#6A3808" roughness={0.85} transparent opacity={0.42} />
+      </mesh>
+
+      {/* Flat bottom disc to close the shape */}
+      <mesh scale={[2.1, 1, 1.45]} rotation={[Math.PI, 0, 0]}>
+        <circleGeometry args={[1, 64]} />
+        <meshStandardMaterial color="#7A4410" roughness={0.80} side={THREE.FrontSide} />
+      </mesh>
+
+      {/* Crimp seam torus — pale dough */}
+      <mesh scale={[2.13, 0.20, 1.48]}>
+        <torusGeometry args={[1, 0.092, 10, 80]} />
+        <meshStandardMaterial color="#D4BC7C" roughness={0.88} metalness={0.0} />
+      </mesh>
+
+      {/* Crimp nubs */}
       {Array.from({ length: crimpCount }, (_, i) => {
         const angle = (i / crimpCount) * Math.PI * 2;
         return (
-          <mesh key={i} position={[Math.cos(angle) * 1.87, 0, Math.sin(angle) * 1.24]} scale={[0.062, 0.14, 0.062]}>
+          <mesh
+            key={i}
+            position={[Math.cos(angle) * 2.14, 0, Math.sin(angle) * 1.49]}
+            scale={[0.065, 0.17, 0.065]}
+          >
             <sphereGeometry args={[1, 8, 8]} />
-            <meshStandardMaterial color={i % 2 === 0 ? "#A89870" : "#C4B488"} roughness={0.92} />
+            <meshStandardMaterial
+              color={i % 2 === 0 ? "#C8B060" : "#E0CCAA"}
+              roughness={0.90}
+            />
           </mesh>
         );
       })}
@@ -64,90 +106,102 @@ function PierogiMesh() {
 function SceneContent() {
   return (
     <>
-      <ambientLight intensity={0.7} color="#fff8e8" />
-      <pointLight position={[3, 6, 3]} intensity={3.5} color="#ffe8c0" castShadow />
-      <pointLight position={[-3, 2, -2]} intensity={1.4} color="#ffcc88" />
-      <pointLight position={[0, -4, 3]} intensity={0.8} color="#ffffff" />
+      <ambientLight intensity={0.50} color="#fff4d8" />
+      <pointLight position={[3, 8, 4]}  intensity={8.0} color="#ffe8a8" castShadow />
+      <pointLight position={[-3, 2, -2]} intensity={2.5} color="#ffcc70" />
+      <pointLight position={[0, -3, 4]}  intensity={1.4} color="#ffffff" />
       <Environment preset="sunset" />
-      <Float speed={1.2} rotationIntensity={0.06} floatIntensity={0.35}>
+      <Float speed={1.0} rotationIntensity={0.06} floatIntensity={0.28}>
         <PierogiMesh />
       </Float>
     </>
   );
 }
 
-/* ── SVG Pierogi — pan-fried golden-amber, pale crimp, static ── */
+/* ── CSS fallback: spinning logo coin — works without WebGL ── */
 function PierogiFallback({ className = "" }: { className?: string }) {
-  const body = "M 26 158 A 134 104 0 0 1 294 158 Z";
-  const arc  = "M 26 158 A 134 104 0 0 1 294 158";
   return (
-    <div className={`${className} flex items-center justify-center`}>
-      <svg
-        viewBox="0 0 320 240"
-        style={{ width: "100%", maxWidth: 290, overflow: "visible" }}
-        aria-hidden
-      >
-        <defs>
-          {/* Pan-fried golden-amber surface — warm caramel at center, dark at edges */}
-          <radialGradient id="pg-body" cx="42%" cy="28%" r="72%">
-            <stop offset="0%"   stopColor="#DEAA38" />
-            <stop offset="22%"  stopColor="#C28820" />
-            <stop offset="52%"  stopColor="#9A6010" />
-            <stop offset="78%"  stopColor="#6E3E08" />
-            <stop offset="100%" stopColor="#4A2806" />
-          </radialGradient>
+    <div className={`${className} flex flex-col items-center justify-center`}>
+      <style>{`
+        @keyframes pgCoinSpin {
+          from { transform: rotateY(0deg); }
+          to   { transform: rotateY(-360deg); }
+        }
+        @keyframes pgCoinFloat {
+          0%, 100% { transform: translateY(0px); }
+          50%      { transform: translateY(-14px); }
+        }
+        @keyframes pgCoinShadow {
+          0%, 50%, 100% { transform: scaleX(1);    opacity: 0.28; }
+          25%, 75%      { transform: scaleX(0.12); opacity: 0.08; }
+        }
+      `}</style>
 
-          {/* Clip caramelization patches to body */}
-          <clipPath id="pg-clip">
-            <path d={body} />
-          </clipPath>
-        </defs>
+      {/* Perspective + float wrapper */}
+      <div style={{
+        perspective: "600px",
+        animation: "pgCoinFloat 3s ease-in-out infinite",
+      }}>
+        {/* Spinning coin container */}
+        <div style={{
+          width: 172,
+          height: 172,
+          position: "relative",
+          transformStyle: "preserve-3d",
+          animation: "pgCoinSpin 4s linear infinite",
+          borderRadius: "50%",
+          border: "6px solid #C89B3C",
+          boxShadow: "0 6px 28px rgba(0,0,0,0.38), 0 0 0 2px rgba(200,155,60,0.30)",
+        }}>
 
-        {/* Drop shadow */}
-        <ellipse cx="160" cy="212" rx="116" ry="11" fill="rgba(0,0,0,0.28)" />
+          {/* Front face: logo on cream background */}
+          <div style={{
+            position: "absolute",
+            inset: 0,
+            borderRadius: "50%",
+            overflow: "hidden",
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
+            background: "#F7F1E8",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}>
+            <img
+              src={logoSrc}
+              alt=""
+              style={{ width: "90%", height: "90%", objectFit: "contain" }}
+            />
+          </div>
 
-        {/* Thickness edge — dark side wall */}
-        <path d="M 20 164 A 140 112 0 0 1 300 164 Z" fill="#3E2006" />
+          {/* Back face: brand crimson with gold star */}
+          <div style={{
+            position: "absolute",
+            inset: 0,
+            borderRadius: "50%",
+            background: "radial-gradient(circle at 38% 32%, #A33636 0%, #8B2C2C 100%)",
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
+            transform: "rotateY(180deg)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}>
+            <svg width="76" height="76" viewBox="0 0 80 80" aria-hidden>
+              <text x="40" y="57" textAnchor="middle" fontSize="54" fill="#C89B3C">★</text>
+            </svg>
+          </div>
+        </div>
+      </div>
 
-        {/* Golden-amber body face */}
-        <path d={body} fill="url(#pg-body)" />
-
-        {/* Caramelization patches — dark brown, clipped to body */}
-        <g clipPath="url(#pg-clip)">
-          <ellipse cx="148" cy="118" rx="88" ry="54"
-            fill="#5A2E06" fillOpacity="0.50" transform="rotate(-6, 148, 118)" />
-          <ellipse cx="200" cy="138" rx="55" ry="36"
-            fill="#6A3808" fillOpacity="0.42" transform="rotate(12, 200, 138)" />
-          <ellipse cx="96" cy="110" rx="42" ry="28"
-            fill="#482808" fillOpacity="0.38" transform="rotate(-18, 96, 110)" />
-        </g>
-
-        {/* Crimp seam — pale dough, clearly lighter than the golden body */}
-        <path d={arc}
-          fill="none" stroke="#6A5830" strokeWidth="28"
-          strokeLinecap="butt" strokeDasharray="22 8" />
-        <path d={arc}
-          fill="none" stroke="#D4BC7C" strokeWidth="20"
-          strokeLinecap="round" strokeDasharray="20 10" strokeDashoffset="1" />
-        <path d={arc}
-          fill="none" stroke="#EEE4B8" strokeWidth="10"
-          strokeLinecap="round" strokeDasharray="16 14" strokeDashoffset="3" />
-        <path d={arc}
-          fill="none" stroke="rgba(255,253,240,0.60)" strokeWidth="4"
-          strokeLinecap="round" strokeDasharray="12 18" strokeDashoffset="5" />
-
-        {/* Base seam line */}
-        <line x1="26" y1="158" x2="294" y2="158"
-          stroke="#3E2006" strokeWidth="3" strokeLinecap="round" />
-
-        {/* Oil/butter sheen highlights */}
-        <ellipse cx="118" cy="96" rx="64" ry="30"
-          fill="white" opacity="0.09" transform="rotate(-12, 118, 96)" />
-        <ellipse cx="98" cy="82" rx="27" ry="13"
-          fill="white" opacity="0.16" transform="rotate(-12, 98, 82)" />
-        <ellipse cx="84" cy="74" rx="9" ry="5"
-          fill="white" opacity="0.32" transform="rotate(-12, 84, 74)" />
-      </svg>
+      {/* Shadow ellipse that pulses with the spin */}
+      <div style={{
+        width: 118,
+        height: 13,
+        marginTop: 10,
+        background: "radial-gradient(ellipse, rgba(0,0,0,0.26) 0%, transparent 70%)",
+        animation: "pgCoinShadow 4s linear infinite",
+      }} />
     </div>
   );
 }
